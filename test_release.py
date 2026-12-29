@@ -1,0 +1,226 @@
+"""Version 4 controls tested on synthetic, reserved names only."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from deploy.retention import expire
+
+APP = [sys.executable,"-I","-S","dist/noxvante.pyz"]
+DNS = ["detect","examples/dns.jsonl","--min-sites","3","--watch","examples/watch.tsv"]
+START = 1798329600
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def cli(*args,status=0):
+    p = subprocess.run([*APP,*args],capture_output=True,timeout=20)
+    if p.returncode!=status or b"Traceback" in p.stderr or (status not in (0,7) and p.stdout):
+        raise AssertionError((p.returncode,p.stdout[:150],p.stderr[:400]))
+    return p
+
+
+def cohort(root,overlap=False):
+    data,truth = root/"events",root/"labels"
+    with data.open("w") as f, truth.open("w") as t:
+        for i in range(80):
+            ip = "192.0.2."+str(1+(i%40 if overlap else i))
+            tick = START + (i//40)*300
+            label = i%2
+            # Fixed names and deterministic, imperfect labels for testing only.
+            for host in ("example.com","example.net","example.org"):
+                code = 3 if label != int(i%7==0) else 0
+                print(json.dumps({"ts":tick+5,"id.orig_h":ip,"query":host,"rcode":code}),file=f)
+            print(json.dumps(dict(start=tick,client=ip,label=label)),file=t)
+    return data,truth
+
+
+class NewControls(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.d = Path(t.name)
+        self.out = self.d/"report"
+
+    def test_default_redaction(self):
+        p=cli(*DNS,"--audit")
+        for x in (b"192.0.2.",b"example.",b"client\"",b"exact_example"):
+            self.assertNotIn(x,p.stdout+p.stderr)
+        self.assertEqual(json.loads(p.stdout.splitlines()[-1])["reviews"],3)
+
+    def test_hidden_metadata(self):
+        src = self.d/"src"
+        src.write_text(json.dumps({"ts":1,"id.orig_h":"192.0.2.100","query":"private.example.net",
+                                   "rcode":3,"unrelated":"ignore_this_marker"}))
+        r=cli("detect",src,"--all","--audit")
+        for marker in (b"ignore_this_marker",b"private.example.net",b"192.0.2.100"):
+            self.assertNotIn(marker,r.stdout+r.stderr)
+
+    def test_token_stable_and_scoped(self):
+        key=self.d/"protected"
+        key.write_bytes(os.urandom(32))
+        key.chmod(0o600)
+        task=[*DNS,"--privacy","token","--token-key",key]
+        a=cli(*task)
+        self.assertEqual(a.stdout,cli(*task).stdout)
+        self.assertNotIn(b"192.0.2.",a.stdout)
+        self.assertNotIn(b"example.",a.stdout)
+        self.assertEqual(len(json.loads(a.stdout.splitlines()[0])["client_token"]),64)
+        key.write_bytes(os.urandom(32))
+        self.assertNotEqual(a.stdout,cli(*task).stdout)
+
+    def test_token_rejects_public_key_file(self):
+        key=self.d/"key"
+        key.write_bytes(os.urandom(32))
+        key.chmod(0o644)
+        cli(*DNS,"--privacy","token","--token-key",key,status=2)
+        key.chmod(0o600)
+        key.write_bytes(b"short")
+        cli(*DNS,"--privacy","token","--token-key",key,status=2)
+
+    def test_managed_disclosure_cannot_be_relaxed(self):
+        cli("detect","examples/dns.jsonl","--config","deploy/pilot.toml","--privacy","raw",
+            "--output",self.out,status=2)
+        self.assertFalse(self.out.exists())
+
+    def test_ecs_and_hec(self):
+        for layout in ("ecs","hec"):
+            dest=self.d/layout
+            cli(*DNS,"--layout",layout,"--output",dest)
+            rows=list(map(json.loads,dest.read_text().splitlines()))
+            self.assertEqual(len(rows),3)
+            self.assertNotIn("192.0.2.",dest.read_text())
+            if layout=="ecs":
+                self.assertEqual(rows[0]["event"]["kind"],"alert")
+            else:
+                self.assertTrue(rows[0]["event"]["review"])
+
+    def test_siem_guard(self):
+        cli(*DNS,"--layout","ecs","--all","--output",self.out,status=2)
+        cli(*DNS,"--layout","hec",status=2)
+
+    def test_valid_stix(self):
+        r=cli("convert","examples/stix.json","--source","stix","--owner","soc")
+        self.assertIn(b"watch.example.net\t1767225600\t1893456000\tsoc\tindicator--",r.stdout)
+
+    def test_excluded_stix(self):
+        for change in [{"revoked":True},{"pattern":"[url:value = 'example']"},
+                       {"valid_until":"2025-01-01T00:00:00Z"},{"object_marking_refs":["restricted"]}]:
+            data=json.loads(Path("examples/stix.json").read_bytes())
+            data["objects"][0].update(change)
+            src=self.d/"bundle"
+            src.write_text(json.dumps(data))
+            cli("convert",src,"--source","stix","--owner","soc",status=2)
+
+    def test_misp(self):
+        cli("convert","examples/misp.json","--source","misp","--owner","soc",status=2)
+        p=cli("convert","examples/misp.json","--source","misp","--owner","soc",
+              "--valid-from","2026-01-01T00:00:00Z","--valid-until","2030-01-01T00:00:00Z")
+        self.assertIn(b"\tsoc\tmisp:",p.stdout)
+
+    def test_legacy_watch_refused(self):
+        self.out.write_text("9200011\t1\twatch.example.net\n")
+        cli("rules",self.out,status=2)
+
+    def test_temporal_matching(self):
+        for begin,end,matches in [(START,START+300,1),(START+1,START+300,0),(0,START+299,0)]:
+            self.out.write_text(f"9200011\t1\twatch.example.net\t{begin}\t{end}\tsoc\ttest\n")
+            result=cli("detect","examples/dns.jsonl","--summary-only","--watch",self.out)
+            self.assertEqual(json.loads(result.stdout)["watchlist_exact"],matches)
+
+    def test_inactive_rule_filter(self):
+        self.out.write_text("9200011\t1\twatch.example.net\t0\t100\tsoc\ttest\n")
+        cli("rules",self.out,status=3)
+
+    def test_old_config_refused(self):
+        self.out.write_text(Path("deploy/pilot.toml").read_text().replace("schema = 2","schema = 1"))
+        cli("detect","examples/dns.jsonl","--config",self.out,"--output",self.d/"x",status=2)
+
+    def test_cms_round_trip(self):
+        cert,key=self.d/"recipient.pem",self.d/"key.pem"
+        subprocess.run(["/usr/bin/openssl","req","-x509","-newkey","rsa:2048","-nodes",
+                        "-keyout",key,"-out",cert,"-days","1","-subj","/CN=Test"],
+                       check=True,capture_output=True)
+        cli(*DNS,"--privacy","raw","--recipient",cert,"--recipient-pin",sha(cert),"--output",self.out)
+        self.assertNotIn(b"192.0.2.",self.out.read_bytes())
+        plain=subprocess.check_output(["/usr/bin/openssl","cms","-decrypt","-binary","-inform","DER",
+                                       "-in",self.out,"-recip",cert,"-inkey",key])
+        self.assertEqual(plain,cli(*DNS,"--privacy","raw").stdout)
+
+    def test_bad_cert_no_output(self):
+        cert=self.d/"bad"
+        cert.write_bytes(b"invalid")
+        for pin in ("0"*64,sha(cert)):
+            cli(*DNS,"--recipient",cert,"--recipient-pin",pin,"--output",self.out,status=3)
+            self.assertFalse(self.out.exists())
+
+    def test_training_shadow_and_holdout(self):
+        events,truth=cohort(self.d)
+        job=["detect",events,"--truth",truth,"--min-sites","3"]
+        cli(*job,"--fit-until",str(START+300),"--output",self.out)
+        model=json.loads(self.out.read_bytes())
+        self.assertEqual(model["train_clients"],40)
+        self.assertEqual(model["holdout"]["windows"],40)
+        self.assertNotIn("192.0.2.",self.out.read_text())
+        self.assertGreater(model["holdout"]["logistic"]["tp"],0)
+        self.assertGreater(model["holdout"]["logistic"]["fp"],0)
+        a=json.loads(cli(*job,"--summary-only").stdout)
+        b=json.loads(cli(*job,"--summary-only","--model",self.out,"--model-pin",sha(self.out)).stdout)
+        self.assertEqual(a["evaluation"],b["evaluation"])
+        self.assertIn("shadow_evaluation",b)
+        cli(*job,"--model",self.out,"--model-pin","0"*64,status=3)
+        cli(*job,"--model",self.out,"--model-pin",sha(self.out),"--psl","public_suffix_list.dat",
+            "--sensor","zeek","--all")
+
+    def test_client_leakage_blocked(self):
+        e,t=cohort(self.d,True)
+        cli("detect",e,"--truth",t,"--fit-until",str(START+300),"--output",self.out,status=3)
+        self.assertFalse(self.out.exists())
+
+    def test_insufficient_support(self):
+        cli(*DNS,"--truth","examples/truth.jsonl","--fit-until",str(START+300),
+            "--output",self.out,status=3)
+        self.assertFalse(self.out.exists())
+
+    def test_retention_dry_run_and_scope(self):
+        old=self.d/"noxvante_old.jsonl"
+        other=self.d/"other.jsonl"
+        new=self.d/"noxvante_fresh.cms"
+        for f in (old,new,other):
+            f.write_bytes(b"fixture")
+            f.chmod(0o600)
+        for f in (old,other):
+            os.utime(f,(1,1))
+        (self.d/"noxvante_link.jsonl").symlink_to(other)
+        self.assertEqual(expire(self.d,30)["eligible"],1)
+        self.assertTrue(old.exists())
+        self.assertEqual(expire(self.d,30,True)["removed"],1)
+        self.assertTrue(new.exists() and other.exists())
+
+
+
+class MonitorTests(unittest.TestCase):
+    def test_healthy(self):
+        from deploy.monitor import measure
+        result=measure(Path("evidence/ecs-audit.jsonl").read_text().splitlines(),0.5)
+        self.assertEqual((result["attention"],result["reviews"],result["windows"]),(0,3,8))
+
+    def test_budget(self):
+        from deploy.monitor import measure
+        result=measure(Path("evidence/ecs-audit.jsonl").read_text().splitlines(),0.3)
+        self.assertEqual(result["attention"],1)
+
+    def test_unfinished(self):
+        from deploy.monitor import measure
+        result=measure(Path("evidence/ecs-audit.jsonl").read_text().splitlines()[:1],1)
+        self.assertEqual((result["unfinished"],result["attention"]),(1,1))
+
+    def test_duplicated_job(self):
+        from deploy.monitor import measure
+        self.assertRaises(ValueError,measure,Path("evidence/ecs-audit.jsonl").read_text().splitlines()*2,1)

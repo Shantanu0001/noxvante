@@ -1,0 +1,7 @@
+{"type":"bundle","id":"bundle--2234a2c3-ec44-4322-b7f3-03958eef1242","objects":[
+  {"type":"indicator","spec_version":"2.1","id":"indicator--144f001e-4052-4c35-b7e0-4259812a9124",
+   "name":"Reserved lab example","created":"2026-01-01T00:00:00.000Z","modified":"2026-01-01T00:00:00.000Z",
+   "pattern_type":"stix","pattern":"[domain-name:value = 'watch.example.net']",
+   "valid_from":"2026-01-01T00:00:00Z","valid_until":"2030-01-01T00:00:00Z",
+   "x_noxvante_sid":9200011,"x_noxvante_rev":1}
+]}

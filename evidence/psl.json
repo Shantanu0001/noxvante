@@ -1,0 +1,13 @@
+{
+  "libpsl": "0.21.2 (+libidn2/2.3.7)",
+  "psl_sha256": "b90f0f41064c3f99ca5787f39ac921415dfa51fe50b4f682a40fdab19901102e",
+  "rules": 10637,
+  "wildcard": 326,
+  "exceptions": 8,
+  "cases": 30473,
+  "registrable": 21282,
+  "first_label_disagreements_on_registrable": 10644,
+  "suffix_only": 9191,
+  "differences": 0,
+  "first_differences": []
+}

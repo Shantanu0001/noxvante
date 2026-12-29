@@ -1,0 +1,27 @@
+# Example operating limits. Set these with the DNS and incident response owners.
+sensor = "eve3"
+schema = 2
+seconds = 300
+offset = 0
+min_sites = 10
+min_ratio = 0.50
+# Per source. Site-specific volume and coverage limits.
+max_bytes = 2147483648
+max_lines = 10000000
+max_db_mib = 2048
+max_rejected = 0.01
+max_missing = 0.05
+max_fallback = 0.05
+psl_sha256 = "b90f0f41064c3f99ca5787f39ac921415dfa51fe50b4f682a40fdab19901102e"
+watch_sha256 = "disabled"
+# Illustrative qualification floors and ceilings for independent labels.
+min_positive = 100
+min_negative = 10000
+min_precision_lower = 0.80
+min_recall_lower = 0.80
+max_fpr_upper = 0.001
+
+# Controlled disclosure and optional pinned dependencies.
+disclosure = "redacted"
+model_sha256 = "disabled"
+recipient_sha256 = "disabled"

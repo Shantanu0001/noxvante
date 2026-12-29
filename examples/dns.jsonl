@@ -1,0 +1,26 @@
+{"ts": 1798329601, "id.orig_h": "192.0.2.1", "query": "www.example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.1", "query": "example.net", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329603, "id.orig_h": "192.0.2.1", "query": "example.org", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329604, "id.orig_h": "192.0.2.1", "query": "example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.2", "query": "docs.example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.2", "query": "a.example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329603, "id.orig_h": "192.0.2.2", "query": "b.example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329604, "id.orig_h": "192.0.2.2", "query": "a.example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.3", "query": "example.com", "qtype_name": "A", "rcode": 2, "rcode_name": "SERVFAIL"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.3", "query": "example.net", "qtype_name": "A", "rcode": 2, "rcode_name": "SERVFAIL"}
+{"ts": 1798329603, "id.orig_h": "192.0.2.3", "query": "example.org", "qtype_name": "A", "rcode": 2, "rcode_name": "SERVFAIL"}
+{"ts": 1798329604, "id.orig_h": "192.0.2.3", "query": "example.org", "qtype_name": "A"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.4", "query": "WATCH.EXAMPLE.NET.", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.5", "query": "example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.5", "query": "example.net", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329603, "id.orig_h": "192.0.2.5", "query": "example.org", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.6", "query": "example.net", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.7", "query": "sub.watch.example.net", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.7", "query": "watch.example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329601, "id.orig_h": "192.0.2.8", "query": "example.org", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329602, "id.orig_h": "192.0.2.8", "query": "example.com", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329603, "id.orig_h": "192.0.2.8", "query": "example.net", "qtype_name": "A", "rcode": 3, "rcode_name": "NXDOMAIN"}
+{"ts": 1798329604, "id.orig_h": "192.0.2.8", "query": "example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329605, "id.orig_h": "192.0.2.8", "query": "example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329606, "id.orig_h": "192.0.2.8", "query": "example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}
+{"ts": 1798329607, "id.orig_h": "192.0.2.8", "query": "example.com", "qtype_name": "A", "rcode": 0, "rcode_name": "NOERROR"}

@@ -1,0 +1,11 @@
+# Offline parser fixture
+WWW.Example.co.uk.
+www.example.co.uk
+docs.example.org
+BÜCHER.de
+xn--bcher-kva.de.
+status.team.github.io
+service.lab.test
+bad..name
+192.0.2.10
+https://example.com/path

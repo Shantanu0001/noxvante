@@ -1,0 +1,95 @@
+"""Offline import of reviewed STIX 2.1 exact domain indicators and MISP event attributes."""
+from datetime import datetime
+from hashlib import sha256
+import re
+from domains import canonical
+from ops import bounded_read, StopBatch
+from telemetry import obj
+
+TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}")
+PATTERN = re.compile(r"\[\s*domain-name:value\s*=\s*'([^'\\]+)'\s*\]")
+
+
+def timestamp(value):
+    if not isinstance(value,str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.]0{1,6})?Z",value):
+        raise ValueError("expected_utc_timestamp")
+    t = datetime.fromisoformat(value)
+    if t.microsecond:
+        raise ValueError("validity_requires_whole_seconds")
+    return int(t.timestamp())
+
+
+def check_entry(sid, rev, host, start, end, owner, source, psl):
+    if not all(isinstance(x,str) and TAG.fullmatch(x) for x in (owner,source)):
+        raise ValueError("invalid_owner_or_source")
+    if not (type(sid) is type(rev) is int and 1000000 <= sid <= 2147483647 and 0 < rev <= 2147483647):
+        raise ValueError("invalid_rule_identity")
+    if not 0 <= start < end < 253402300800:
+        raise ValueError("invalid_validity_period")
+    name = canonical(host)
+    psl.site(name)
+    return sid,rev,name,start,end,owner,source
+
+
+def stix(bundle):
+    if bundle.get("type") != "bundle" or not isinstance(bundle.get("objects"), list):
+        raise ValueError("expected_stix_bundle")
+    seen = set()
+    for item in bundle["objects"]:
+        if not isinstance(item,dict) or item.get("type") != "indicator":
+            raise ValueError("indicator_only_bundle_required")
+        ident = item.get("id")
+        if not isinstance(ident,str) or not ident.startswith("indicator--") or ident in seen:
+            raise ValueError("invalid_or_multiple_indicator_versions")
+        seen.add(ident)
+        if item.get("spec_version") != "2.1" or item.get("pattern_type") != "stix":
+            raise ValueError("expected_stix21")
+        if item.get("revoked", False) is not False:
+            raise ValueError("revoked_indicator")
+        if item.get("object_marking_refs") or item.get("granular_markings"):
+            raise ValueError("marked_indicator_requires_review")
+        pattern = item.get("pattern")
+        match = PATTERN.fullmatch(pattern) if isinstance(pattern,str) else None
+        if not match:
+            raise ValueError("exact_domain_pattern_required")
+        yield (item.get("x_noxvante_sid"), item.get("x_noxvante_rev"), match[1],
+               timestamp(item.get("valid_from")), timestamp(item.get("valid_until")),ident)
+
+
+def misp(bundle, start, end):
+    event = bundle.get("Event")
+    if not isinstance(event,dict) or not isinstance(event.get("Attribute"), list):
+        raise ValueError("expected_misp_event")
+    if event.get("Tag") or event.get("Object") or event.get("deleted"):
+        raise ValueError("restricted_misp_event")
+    for item in event["Attribute"]:
+        if (not isinstance(item,dict) or item.get("type") not in ("domain","hostname")
+                or item.get("to_ids") is not True or item.get("deleted") or item.get("Tag")
+                or item.get("disable_correlation") or not isinstance(item.get("uuid"),str)):
+            raise ValueError("unsupported_misp_attribute")
+        yield (item.get("x_noxvante_sid"),item.get("x_noxvante_rev"),item.get("value"),
+               timestamp(start),timestamp(end),"misp:"+item["uuid"])
+
+
+def convert(db,args,psl,report):
+    if args.source=="stix" and (args.valid_from or args.valid_until):
+        raise StopBatch("stix_validity_override",2)
+    raw = bounded_read(args.file, 8*1024*1024)
+    bundle = obj(raw.decode("utf-8-sig"))
+    source = stix(bundle) if args.source == "stix" else misp(bundle,args.valid_from,args.valid_until)
+    found, names, ids, references = [],set(),set(),set()
+    for sid,rev,host,start,end,ident in source:
+        row = check_entry(sid,rev,host,start,end,args.owner,ident,psl)
+        if row[2] in names or sid in ids or ident in references:
+            raise StopBatch("duplicate_indicator", 2)
+        names.add(row[2])
+        ids.add(sid)
+        references.add(ident)
+        found.append(row)
+    if not found:
+        raise StopBatch("no_indicators", 2)
+    report["input"] = dict(accepted=len(found), rejected=0, sha256=sha256(raw).hexdigest())
+    print("# sid\trev\thost\tfrom_epoch\tuntil_epoch\towner\tsource_id")
+    print("# source_sha256="+report["input"]["sha256"])
+    for row in sorted(found):
+        print(*row, sep="\t")

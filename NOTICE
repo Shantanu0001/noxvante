@@ -1,0 +1,15 @@
+NOXVANTE
+First-party code, documentation and synthetic examples are distributed under
+the Apache License, Version 2.0. See LICENSE. This notice does not change
+third-party terms.
+
+The included idna 3.22 sources are under BSD-3-Clause.
+Copyright (c) 2013-2026, Kim Davies and contributors.
+See idna/LICENSE.md for the full notice and conditions.
+
+The included public_suffix_list.dat is the Public Suffix List, with non-license
+comments about registrants and blank lines removed, from upstream revision
+fb7b2f6c14cfb03225337305b59adbc9a0fadc1e, distributed under MPL-2.0.
+The complete covered source is the plain-text public_suffix_list.dat at
+the project root and inside the Python archive. See licenses/public_suffix.md.
+The published snapshot does not update itself.

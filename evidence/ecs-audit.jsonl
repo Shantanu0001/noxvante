@@ -1,0 +1,2 @@
+{"command":"detect","event":"started","run":"example-run"}
+{"command":"detect","event":"completed","run":"example-run","accepted":26,"rejected":0,"elapsed_ms":100,"windows":8,"reviews":3,"missing_responses":1,"status":0}

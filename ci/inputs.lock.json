@@ -1,0 +1,28 @@
+{
+  "files": {
+    "idna/LICENSE.md": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+    "idna/__init__.py": "8514c3ed53136a3596ebdf512fa487bbdd7da5a99adcaed82e0363d2c306d3af",
+    "idna/__main__.py": "e0930aeba5a3e2e2d94ca6c5fac4f72c0c4eb2be9bba283becf98e909091471c",
+    "idna/cli.py": "2e01972a25e67afdfba5d824013c01e808893916539c0db33f72f37c42b8896a",
+    "idna/codec.py": "217023affbef771edcd8619a16a7881b9faac4ea2082f09e17500d589535eb92",
+    "idna/compat.py": "4ff7995ce52dd1be5381ae7a70fc9b42ef420982b41532b599d88f6fdea76bc0",
+    "idna/core.py": "33d9a160f0df1e79fba6a574e57212f37f990f66cbdcc55051ca1184f8721aab",
+    "idna/idnadata.py": "23a9a8c1d15de9c634d0bf213d779810f485083fe1b0f7e09044ad04a69cc7eb",
+    "idna/intranges.py": "838f6c70b4a4a89b4084b98e3836bb8551eb8928e66fad2d893b04a287097412",
+    "idna/package_data.py": "99d2a05be2030ea9d202f8c3680dbec093fe914c8c3ca6fa42022577d05fc0d6",
+    "idna/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "idna/uts46data.py": "770e849bfa156c71828a89440a57fe9aea70735f103ae4616ee4f682e13d6c00",
+    "public_suffix_list.dat": "b90f0f41064c3f99ca5787f39ac921415dfa51fe50b4f682a40fdab19901102e"
+  },
+  "psl": {
+    "revision": "fb7b2f6c14cfb03225337305b59adbc9a0fadc1e",
+    "upstream_sha256": "1e517643606d13f3eff2f0b10e76e2617a257784f0737cd1e75e11134b6b52c7",
+    "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+    "version": "2026-12-23_14-22-00_UTC"
+  },
+  "wheel": {
+    "name": "idna-3.22-py3-none-any.whl",
+    "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+    "source": "https://pypi.org/project/idna/3.22/"
+  }
+}

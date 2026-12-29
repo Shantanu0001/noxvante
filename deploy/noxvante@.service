@@ -1,0 +1,30 @@
+[Unit]
+Description=NOXVANTE offline DNS review for %i
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=noxvante
+Group=noxvante
+UMask=0077
+WorkingDirectory=/opt/noxvante/current
+ExecStart=/usr/bin/python3 -I -S /opt/noxvante/current/dist/noxvante.pyz detect /var/lib/noxvante/inbox/%i.jsonl --config /etc/noxvante/policy.toml --output /var/lib/noxvante/outbox/%i.jsonl
+TimeoutStartSec=30min
+TimeoutStopSec=30s
+MemoryMax=512M
+TasksMax=8
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/var/lib/noxvante/outbox

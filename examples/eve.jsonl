@@ -1,0 +1,4 @@
+{"event_type":"stats"}
+{"event_type":"dns","timestamp":"2026-12-27T11:36:20.100000+0530","src_ip":"192.0.2.9","dest_ip":"192.0.2.53","dns":{"version":3,"type":"request","queries":[{"rrname":"example.com","rrtype":"A"}]}}
+{"event_type":"dns","timestamp":"2026-12-27T11:36:20.123456+0530","src_ip":"192.0.2.53","dest_ip":"192.0.2.9","dns":{"version":3,"type":"answer","qr":true,"rcode":"NXDOMAIN","queries":[{"rrname":"example.com","rrtype":"A"}]}}
+{"event_type":"dns","timestamp":"2026-12-27T06:06:23Z","src_ip":"192.0.2.53","dest_ip":"192.0.2.9","dns":{"version":3,"type":"response","qr":true,"rcode":"NOERROR","queries":[{"rrname":"watch.example.net","rrtype":"A"}]}}

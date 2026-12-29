@@ -1,0 +1,193 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "NOXVANTE",
+      "bom-ref": "noxvante",
+      "version": "4.1.0rc2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93cb17bf7f3f4412149d51ec273529b2fc4ec28504e2f8d77dc1ba2c2fdaf3c9"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "idna",
+      "bom-ref": "pkg:pypi/idna@3.22",
+      "version": "3.22",
+      "purl": "pkg:pypi/idna@3.22",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "file",
+          "name": "idna/LICENSE.md",
+          "bom-ref": "idna/LICENSE.md",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/__init__.py",
+          "bom-ref": "idna/__init__.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8514c3ed53136a3596ebdf512fa487bbdd7da5a99adcaed82e0363d2c306d3af"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/__main__.py",
+          "bom-ref": "idna/__main__.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e0930aeba5a3e2e2d94ca6c5fac4f72c0c4eb2be9bba283becf98e909091471c"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/cli.py",
+          "bom-ref": "idna/cli.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2e01972a25e67afdfba5d824013c01e808893916539c0db33f72f37c42b8896a"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/codec.py",
+          "bom-ref": "idna/codec.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "217023affbef771edcd8619a16a7881b9faac4ea2082f09e17500d589535eb92"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/compat.py",
+          "bom-ref": "idna/compat.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4ff7995ce52dd1be5381ae7a70fc9b42ef420982b41532b599d88f6fdea76bc0"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/core.py",
+          "bom-ref": "idna/core.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "33d9a160f0df1e79fba6a574e57212f37f990f66cbdcc55051ca1184f8721aab"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/idnadata.py",
+          "bom-ref": "idna/idnadata.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "23a9a8c1d15de9c634d0bf213d779810f485083fe1b0f7e09044ad04a69cc7eb"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/intranges.py",
+          "bom-ref": "idna/intranges.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "838f6c70b4a4a89b4084b98e3836bb8551eb8928e66fad2d893b04a287097412"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/package_data.py",
+          "bom-ref": "idna/package_data.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "99d2a05be2030ea9d202f8c3680dbec093fe914c8c3ca6fa42022577d05fc0d6"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "idna/uts46data.py",
+          "bom-ref": "idna/uts46data.py",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "770e849bfa156c71828a89440a57fe9aea70735f103ae4616ee4f682e13d6c00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "Mozilla PSL",
+      "bom-ref": "psl",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b90f0f41064c3f99ca5787f39ac921415dfa51fe50b4f682a40fdab19901102e"
+        }
+      ],
+      "version": "fb7b2f6c14cfb03225337305b59adbc9a0fadc1e",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "noxvante",
+      "dependsOn": [
+        "pkg:pypi/idna@3.22",
+        "psl"
+      ]
+    }
+  ]
+}
