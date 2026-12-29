@@ -1,5 +1,4 @@
 """Narrow source hygiene checks. Independent vulnerability review remains necessary."""
-from pathlib import Path
 import ast
 import json
 import re

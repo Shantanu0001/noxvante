@@ -1,5 +1,4 @@
 """Black-box tests of the deployed zipapp plus focused failure-injection tests."""
-from dataclasses import replace
 import json
 import os
 from pathlib import Path
