@@ -43,7 +43,7 @@ def artifact():
     memory = BytesIO()
     with ZipFile(memory,"w") as app:
         for name, content in sorted(items.items()):
-            member = ZipInfo(name, (2026, 12, 29, 0, 0, 0))
+            member = ZipInfo(name, (2026, 12, 30, 0, 0, 0))
             member.create_system = 3
             member.external_attr = 0o100644 << 16
             app.writestr(member, content)

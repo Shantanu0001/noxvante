@@ -1,20 +1,13 @@
-# Changes
+# Changelog
 
-## 4.1.0rc2 · 29 December 2026
+## 1.0.0 · 30 December 2026
 
-The project now uses **NOXVANTE**. This research candidate retains the preceding candidate’s behavioral thresholds and schema versions. Integration names have changed.
+First NOXVANTE release for Linux. The release targets defensive DNS investigation and controlled evaluation.
 
-| Surface | Current value |
-| --- | --- |
-| Repository and executable | `noxvante` and `dist/noxvante.pyz` |
-| Saved and live adapters | `noxvante_pcap.py` and `noxvante_live.py` |
-| STIX and MISP local fields | `x_noxvante_sid` and `x_noxvante_rev` |
-| ECS object and dataset | `noxvante` and `noxvante.dns` |
-| Splunk sourcetype | `noxvante:dns` |
-| Metric prefix | `noxvante_batch_` |
-| Optional history | `~/.noxvante-rc-live/windows.jsonl` |
-| Service template and account | `deploy/noxvante@.service` and `noxvante` |
+- Review failed lookups across distinct sites for each client and time window.
+- Read Zeek DNS JSON, Suricata EVE v3 replies and authorized packet captures.
+- Normalize hostnames using IDNA and a bundled Public Suffix List snapshot.
+- Check time-bounded watchlists, replay labeled observations and evaluate an optional local model.
+- Export privacy-aware summaries and verify builds against the bundled application inventory.
 
-Deploy the matching adapters and executable together. Keep any prior installation intact until you have checked mappings, service paths, history retention and representative outputs. The new retention helper targets the new prefix only. Old data will need separate handling. No accounts, services or credentials are created by installation.
-
-The source and signed bundle have separate verification paths. The source repository omits the executable and signing materials. Its offline build recreates the executable covered by the inventory. The packet tests verify the entire synthetic capture digest. The [release record](docs/RELEASE.md) distinguishes local test results from deployment work.
+Use the [release record](docs/RELEASE.md) for measured results, test boundaries and operational limits.

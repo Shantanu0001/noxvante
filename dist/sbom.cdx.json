@@ -7,7 +7,7 @@
       "type": "application",
       "name": "NOXVANTE",
       "bom-ref": "noxvante",
-      "version": "4.1.0rc2",
+      "version": "1.0.0",
       "licenses": [
         {
           "license": {
@@ -18,7 +18,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "93cb17bf7f3f4412149d51ec273529b2fc4ec28504e2f8d77dc1ba2c2fdaf3c9"
+          "content": "a02db06e5e9b24fb020c4670c69798ea05185cc6fd69dbb1ded5cd548d50b60b"
         }
       ]
     }

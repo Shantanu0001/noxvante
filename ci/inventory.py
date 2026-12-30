@@ -17,7 +17,12 @@ def component(kind,name,ref,**values):
 version = re.fullmatch(r'__version__ = "([0-9.]+)"', Path("idna/package_data.py").read_text().strip())[1]
 purl = "pkg:pypi/idna@"+version
 app = Path("dist/noxvante.pyz")
-main = component("application","NOXVANTE","noxvante",version="4.1.0rc2",licenses=[{"license":{"id":"Apache-2.0"}}],hashes=digest(app.read_bytes()))
+with ZipFile(app) as bundle:
+    release = re.search(rb'^VERSION = "([0-9]+[.][0-9]+[.][0-9]+)"$', bundle.read('dga.py'), re.M)
+    if release is None:
+        raise SystemExit("Expected a numeric release version")
+    release = release[1].decode('ascii')
+main = component("application","NOXVANTE","noxvante",version=release,licenses=[{"license":{"id":"Apache-2.0"}}],hashes=digest(app.read_bytes()))
 with ZipFile(app) as z:
     vendor = component("library","idna",purl,version=version,purl=purl,
                        licenses=[{"license":{"id":"BSD-3-Clause"}}],

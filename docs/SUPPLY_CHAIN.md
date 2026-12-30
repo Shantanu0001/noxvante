@@ -1,10 +1,10 @@
 # NOXVANTE supply-chain review
 
-**4.1.0rc2 · 29 December 2026 · Linux research candidate**
+**1.0.0 · 30 December 2026 · Linux**
 
 ## Decision and boundary
 
-For a controlled lab retest with approved data and ordinary user permissions. Hold production use and public promotion. No audit can establish that a project contains zero vulnerabilities. A correct hash gives a byte comparison with the expected artifact. It cannot tell whether the original source was trustworthy or whether a particular VM is patched.
+Use approved data and ordinary user permissions. Operational use requires a separate evaluation. No audit can establish that a project contains zero vulnerabilities. A correct hash gives a byte comparison with the expected artifact. It cannot tell whether the original source was trustworthy or whether a particular VM is patched.
 
 The new build names its inputs, checks a lock digest, verifies vendored content before assembly, parses version metadata as text and verifies the packaged sources against the outer tree. It can rebuild offline. No package installer or updater runs as part of analysis.
 
@@ -12,22 +12,23 @@ The new build names its inputs, checks a lock digest, verifies vendored content 
 
 A Git checkout has an explicit source list and a locally built executable. Use `sh ci/verify.sh --source` after reviewing the source and repository identity. The source check does not verify a signature. No signing step runs in pull-request CI. See [GitHub publication](GITHUB.md).
 
-## Verify the signed lab ZIP before executing
+## Verify the signed distribution on Linux
 
-1. Get the SHA-256 of the archive from a trusted channel. Compare it with the downloaded file using a system tool. Stop on any mismatch. Verify before extracting, installing or executing candidate code.
-2. Extract to a new, private local directory. Do not merge with a previous installation. Run the following from the extracted root using trusted system utilities. Inspect the output before continuing.
+Use a clean directory. Obtain the maintainer's Ed25519 public key through an authenticated channel and save it as `trusted.pub`. Compare its fingerprint independently with the published signing identity. The copy of `noxvante.pub` on the download page alone cannot authenticate the release. Keep only the one intended public key in `trusted.pub`.
 
 ```sh
-sha256sum release.pub
-/usr/bin/openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
-sha256sum -c --quiet SHA256SUMS
-/usr/bin/python3 -I -S ci/preflight.py
-/usr/bin/python3 -I -S dist/noxvante.pyz --version
+(
+set -eu
+umask 077
+trust=$(mktemp)
+trap 'rm -f -- "$trust"' EXIT
+printf 'noxvante-maintainer namespaces="noxvante-release" %s\n' "$(cat trusted.pub)" > "$trust"
+ssh-keygen -Y verify -f "$trust" -I noxvante-maintainer -n noxvante-release -s SHA256SUMS.sig < SHA256SUMS
+sha256sum --strict -c SHA256SUMS
+)
 ```
 
-The Ed25519 key was generated for this candidate only. The signing key was created in memory and is not retained. The manifest covers the public key and payload except for the manifest and signature themselves. The outer ZIP is pinned by the separately supplied archive digest. A substituted archive could contain a different key and matching signature. This signature protects the manifest once the key is trusted. It is not an organization identity or a hosted build attestation. Do not use this key for the next release. Arrange maintainer-controlled signing, protected build identity and a separate trust channel before publication.
-
-The preflight expects a clean tree, checks file identity, selected secret signatures, nested source equality and links. Running a checker from a previously untrusted archive is unsafe. Archive comparison comes first. For a separate developer check use `sh ci/verify.sh` from a disposable copy. This uses source code from that copy and a locally selected Python. Use a trusted PATH, interpreter and test host. The build compares bytes in memory and refuses a different existing executable.
+Verify five payloads including `NOXVANTE-1.0.0-source.zip`. GitHub's automatically generated source archives have different packaging. Only after successful verification, extract the named ZIP into an empty directory and run `sh ci/verify.sh --source` in the extracted root. Compare the rebuilt executable with the separate download using `cmp dist/noxvante.pyz ../noxvante.pyz`. A clean source rebuild does not authenticate a publisher. The source checker reports `signature_verified: false` because SSH verification is external.
 
 ## Interruption handling
 
@@ -38,9 +39,9 @@ A cancellation test during development caught a private temporary directory left
 | Component | Evidence obtained | What remains |
 | --- | --- | --- |
 | idna 3.22 | The upstream PyPI wheel SHA-256 matches the recorded pin. All local vendor files match the inherited lock | Independently repeat the wheel and publisher provenance checks before tagging |
-| Vulnerability databases | The advisory for CVE-2026-45409 applies to releases before 3.15. This candidate carries 3.22 | A single advisory check is insufficient. Run a full current vulnerability scan for all components before promotion |
+| Vulnerability databases | The advisory for CVE-2026-45409 applies to releases before 3.15. This release carries 3.22 | A single advisory check is insufficient. Run a full current vulnerability scan for all components before promotion |
 | Public Suffix List | December 23, 2026 snapshot at fb7b2f6c14cfb03225337305b59adbc9a0fadc1e. The distributed bytes match the inherited lock. Test results compare site grouping against libpsl | Verify the upstream snapshot independently and review grouping changes before updating |
-| Host software | Python, SQLite, OpenSSL, TShark, Dumpcap, system libraries, kernel and optional Suricata are external. The SBOM covers the zipapp dependencies. The outer manifest includes both adapters | Check the actual host's installed versions, package integrity, updates and distribution security notices. No assessment of the operator's installed software is implied |
+| Host software | Python, SQLite, OpenSSL, TShark, Dumpcap, system libraries, kernel and optional Suricata are external. The SBOM covers the zipapp dependencies. The source archive includes both adapters | Check the actual host's installed versions, package integrity, updates and distribution security notices. No assessment of the operator's installed software is implied |
 | Local hygiene checks | Preflight checks source and nested Python archive content against selected patterns. The build checks the dependency lock. Source CI verifies file membership and test outputs | These checks are limited. Repeat independent secret, static analysis and dependency scans before publication |
 ### Reproduce input comparisons
 
@@ -71,7 +72,7 @@ Package verification only checks metadata the package manager has. It cannot est
 | --- | --- | --- |
 | Source integrity | Separate release tree, fixed inputs and testable build | Reviewed version control history, protected branches, mandatory review and restricted release identity |
 | Build integrity | Offline build, vendor lock, artifact comparison, source inventory and tests | Isolated trusted builder, maintained actions pinned to reviewed commits, authenticated provenance and release policy enforcement |
-| Delivery | Archive digest, one-time signed manifest and clean-tree checks | Maintainer-controlled verification identity, documented rotation, revocation and rollback |
+| Delivery | Archive digest, detached SSH signature procedure and source checks | Maintainer-controlled verification identity, documented rotation, revocation and rollback |
 | Vulnerability management | Dependency queries, secret and code checks, limited runtime scope | Recurring advisory review, coordinated reporting, response owner and patch process |
 | Operational risk | Local processing, no automatic blocking, explicit capture selection, redaction | Target-host review, independent incident labels, sustained load and failure drills, control of temp files and output access |
 

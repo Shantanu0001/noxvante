@@ -1,4 +1,4 @@
-"""Check an extracted candidate against the manifest. Run before using the files.
+"""Check an extracted release against the manifest. Run before using the files.
 Verify the external archive hash before executing this file. The bundled key alone cannot establish identity.
 """
 from hashlib import sha256

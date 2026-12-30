@@ -68,8 +68,8 @@ test_strict_config (test_operations.BatchTests.test_strict_config) ... ok
 test_symlink (test_operations.BatchTests.test_symlink) ... ok
 test_unqualified_report (test_operations.BatchTests.test_unqualified_report) ... ok
 test_watch_pin (test_operations.BatchTests.test_watch_pin) ... ok
-test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseCandidateTests.test_reject_unexpected_key_permissions_and_links) ... ok
-test_v3_answer_and_response_equivalence (test_operations.ReleaseCandidateTests.test_v3_answer_and_response_equivalence) ... ok
+test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseTests.test_reject_unexpected_key_permissions_and_links) ... ok
+test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_answer_and_response_equivalence) ... ok
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
@@ -94,9 +94,11 @@ test_token_rejects_public_key_file (test_release.NewControls.test_token_rejects_
 test_token_stable_and_scoped (test_release.NewControls.test_token_stable_and_scoped) ... ok
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
+test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
+test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 95 tests in 15.642s
+Ran 97 tests in 13.263s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -124,7 +126,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 4.751s
+Ran 23 tests in 4.533s
 
 OK
 Python 3.13.5
@@ -197,8 +199,8 @@ test_strict_config (test_operations.BatchTests.test_strict_config) ... ok
 test_symlink (test_operations.BatchTests.test_symlink) ... ok
 test_unqualified_report (test_operations.BatchTests.test_unqualified_report) ... ok
 test_watch_pin (test_operations.BatchTests.test_watch_pin) ... ok
-test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseCandidateTests.test_reject_unexpected_key_permissions_and_links) ... ok
-test_v3_answer_and_response_equivalence (test_operations.ReleaseCandidateTests.test_v3_answer_and_response_equivalence) ... ok
+test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseTests.test_reject_unexpected_key_permissions_and_links) ... ok
+test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_answer_and_response_equivalence) ... ok
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
@@ -223,9 +225,11 @@ test_token_rejects_public_key_file (test_release.NewControls.test_token_rejects_
 test_token_stable_and_scoped (test_release.NewControls.test_token_stable_and_scoped) ... ok
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
+test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
+test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 95 tests in 14.085s
+Ran 97 tests in 12.538s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -253,6 +257,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 5.044s
+Ran 23 tests in 4.421s
 
 OK

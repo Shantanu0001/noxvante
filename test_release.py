@@ -1,4 +1,4 @@
-"""Version 4 controls tested on synthetic, reserved names only."""
+"""NOXVANTE controls tested on synthetic, reserved names only."""
 import hashlib
 import json
 import os
@@ -223,3 +223,28 @@ class MonitorTests(unittest.TestCase):
     def test_duplicated_job(self):
         from deploy.monitor import measure
         self.assertRaises(ValueError,measure,Path("evidence/ecs-audit.jsonl").read_text().splitlines()*2,1)
+
+
+class ReleaseIdentity(unittest.TestCase):
+    def test_product_version(self):
+        version = cli("--version").stdout.decode("ascii").strip()
+        self.assertEqual(version, "1.0.0")
+        for entry in ("dga.py", "noxvante_live.py", "noxvante_pcap.py"):
+            result = subprocess.check_output([sys.executable, "-B", "-S", entry, "--version"],
+                                             text=True, timeout=15)
+            self.assertEqual(result.strip(), version)
+        for name in ("README.md", "CHANGELOG.md", "SECURITY.md", "docs/RELEASE.md"):
+            self.assertIn(version, Path(name).read_text(encoding="utf8"))
+
+    def test_distribution_metadata(self):
+        version = cli("--version").stdout.decode("ascii").strip()
+        app = sha(Path("dist/noxvante.pyz"))
+        bom = json.loads(Path("dist/sbom.cdx.json").read_text())["metadata"]["component"]
+        self.assertEqual((bom["name"], bom["version"]), ("NOXVANTE", version))
+        self.assertEqual(bom["hashes"], [{"alg":"SHA-256","content":app}])
+        for path in ("load", "repeat", "research"):
+            data = json.loads(Path("evidence", path + ".json").read_text())
+            if path != "research":
+                self.assertEqual(data["app_sha256"], app)
+            if path != "repeat":
+                self.assertEqual(data.get("summary", data)["version"], version)

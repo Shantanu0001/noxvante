@@ -1,7 +1,7 @@
 # NOXVANTE
 
 **DNS review for security analysts and detection engineers**
-4.1.0rc2 · 29 December 2026 · Linux · Research release candidate
+1.0.0 · 30 December 2026 · Linux · First release
 
 NOXVANTE identifies client time windows worth investigating for possible domain generation algorithm (DGA) activity. It can also check exact hostnames against a reviewed local watchlist. It reports the evidence behind a review and lets a researcher measure a policy against separate incident labels.
 
@@ -22,15 +22,15 @@ The design supports a small Linux lab or an offline review job where raw names s
 | Threat intelligence analyst | Convert a restricted STIX or MISP subset into a time-bounded exact-name list | Rights to share, ownership, validity and withdrawal process |
 | Researcher | Compare rule decisions and an optional model on a later cohort | Representative data, leakage controls and uncertainty estimates |
 
-## Upgrading from earlier candidates
+## Release 1.0.0
 
-The new executable is `dist/noxvante.pyz`. Run the matched adapters from this directory. Keep previous installations intact during validation. The live history, service user, paths, metrics prefix, report naming convention, SIEM fields and STIX/MISP extension keys now use `noxvante`. Update integration mappings explicitly, including `x_noxvante_sid` and `x_noxvante_rev`. Use the new policies and retest suffix grouping before migration. No prior results or models are copied automatically.
+The source distribution contains the batch engine, both packet adapters and the test suite. The standalone `noxvante.pyz` contains the core CLI. Keep the executable and adapters from the same release together. Protocol versions, report schemas and dependency versions have independent numbering.
 
 ## Requirements
 
 | Path | Requirements |
 | --- | --- |
-| Packaged analysis | Linux, Python 3.11+ with SQLite, protected temporary storage and a trusted copy of this directory. The zipapp includes idna 3.22 and a pinned Public Suffix List snapshot. Verification uses OpenSSL 3 with Ed25519 support. No pip installation for the core |
+| Packaged analysis | Linux, Python 3.11+ with SQLite, protected temporary storage and a trusted copy of this directory. The zipapp includes idna 3.22 and a pinned Public Suffix List snapshot. Detached signature verification requires OpenSSH with SSH signature support. No pip installation for the core |
 | Managed file output | Private local filesystem supporting hard links and directory fsync. Size scratch for inputs, database, journals, sorting and output |
 | Saved captures | Current patched /usr/bin/tshark and an authorized, closed, ordinary PCAP or PCAPNG file |
 | Live pilot | /usr/bin/dumpcap with existing user capture permission, /usr/bin/tshark, /dev/shm, a private home, stable clock and an authorized interface scope |
@@ -50,26 +50,18 @@ python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --summary-only
 
 The default example accepts 26 records in eight client windows with zero reviews. See [changes](CHANGELOG.md), [contributing](CONTRIBUTING.md) and [first GitHub publication](docs/GITHUB.md). Capture tools are optional for this workflow. The automated adapter tests use stand-ins.
 
-## Start from the signed lab bundle
+## Verify a release download
 
-Verify the ZIP against the expected SHA-256 received through a trusted channel before extraction. The manifest uses a one-time Ed25519 key. A key bundled with a download cannot identify the publisher on its own. See [verification and trust boundaries](docs/SUPPLY_CHAIN.md). Extract into a fresh private directory. Run the following from the package root.
+Follow the [download verification instructions](docs/SUPPLY_CHAIN.md) before extracting a signed distribution. The SSH signature covers the checksum manifest. Source checks run separately after extraction.
+
+To replay the synthetic examples after building, use a new private results directory.
 
 ```sh
-(
-set -eu
-umask 077
-/usr/bin/openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
-sha256sum -c --quiet SHA256SUMS
-python3 -I -S ci/preflight.py
-python3 -I -S dist/noxvante.pyz --version
-python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --summary-only
-results=$(mktemp -d "$HOME/noxvante-results.XXXXXXXX")
-python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --config examples/replay.toml --watch examples/watch.tsv --output "$results/demo.jsonl"
-tail -n 1 "$results/demo.jsonl"
-)
+results=$(mktemp -d "$HOME/noxvante-results.XXXXXXXX") &&
+python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --config examples/replay.toml --watch examples/watch.tsv --truth examples/truth.jsonl --output "$results/demo.jsonl"
 ```
 
-Both runs accept 26 synthetic events and form eight client windows. The default policy produces zero reviews. The replay policy lowers the site threshold to three and enables an example watchlist. It produces three reviews. Reusing the same output path exits with code 6. The example keeps its results in a private directory under your home directory so the verified package stays unchanged. Never deploy the sample rules or treat test names as malicious.
+The default policy produces zero reviews. The replay policy lowers the site threshold to three and enables an example watchlist. It produces three reviews. Reusing an output path exits with code 6. Never deploy sample rules or treat test names as malicious.
 
 ## Architecture
 
@@ -196,12 +188,12 @@ The pilot stops if a bucket exceeds 25,000 converted events or 12 MiB of encoded
 
 - Native detection redacts client addresses and sample names by default. Counts, times, SIDs and digests may still be sensitive. Raw mode and hostname details expose identifiers. Converters and rules intentionally output names. Stable HMAC tokens remain linkable.
 - The engine processes cleartext locally, including a temporary SQLite database. The monitor uses pipes, memory and private scratch under /dev/shm. Consider swap, VM snapshots, shell logs, backups and crash remnants. The live monitor does not write PCAPs.
-- No live history is saved unless `--save` is present. The monitor creates a private locking directory even without saving. The optional file `~/.noxvante-rc-live/windows.jsonl` holds up to 288 interval records from the preceding 24 hours, pruned only at saved starts and writes. It omits the terminal drop report. It can persist while stopped. `--purge` removes only this candidate's history. The older monitor used another directory.
+- No live history is saved unless `--save` is present. The monitor creates a private locking directory even without saving. The optional file `~/.noxvante-live/windows.jsonl` holds up to 288 interval records from the preceding 24 hours, pruned only at saved starts and writes. It omits the terminal drop report. It can persist while stopped. `--purge` removes only the current monitor’s saved history.
 - Batch jobs can use a pinned recipient certificate for report encryption. Source data and intermediate files need separate protection. ECS-style and Splunk HEC-style exports are local review files. No SIEM credentials or transport are bundled.
 
 ## Validation and limitations
 
-Run `sh ci/verify.sh --source` in a fresh source tree or `sh ci/verify.sh` in a clean signed lab bundle to rebuild and check the examples, application tests, simulated adapters, suffix comparison and selected secret signatures. See [the release record](docs/RELEASE.md) for evidence, environment and missing checks.
+Run `sh ci/verify.sh --source` in a fresh source tree to rebuild and check the examples, application tests, simulated adapters, suffix comparison and selected secret signatures. See [the release record](docs/RELEASE.md) for evidence, environment and missing checks.
 
 The optional batch ML component trains a six-feature supervised logistic model using separate training and later holdout clients. No fitted model ships. Scores are uncalibrated and do not change reviews. No LLM or cloud service is involved. [Supply-chain review](docs/SUPPLY_CHAIN.md) · [Methods](docs/METHODS.md) explains validation and [controls](docs/CONTROLS.md) describes feature selection and model handling.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Offline, aggregate-only TShark reader for the NOXVANTE 4.1.0rc2 candidate.
-Run inside the extracted NOXVANTE-4.1.0rc2 directory as an ordinary user.
+"""Offline, aggregate-only TShark reader for the NOXVANTE 1.0.0 release.
+Run inside the extracted NOXVANTE-1.0.0 directory as an ordinary user.
 Only process authorized, closed files. This script never opens a live interface.
 DNS client addresses and names pass through local pipes and NOXVANTE temporary SQLite.
 Use protected local storage. No raw logs or packet payloads are printed.
@@ -21,7 +21,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 APP = Path("dist/noxvante.pyz")
-EXPECTED = "93cb17bf7f3f4412149d51ec273529b2fc4ec28504e2f8d77dc1ba2c2fdaf3c9"
+EXPECTED = "a02db06e5e9b24fb020c4670c69798ea05185cc6fd69dbb1ded5cd548d50b60b"
 TSHARK = "/usr/bin/tshark"
 FILTER = ("(udp.srcport == 53 || tcp.srcport == 53) && dns.flags.response == 1 "
           "&& dns.flags.opcode == 0 && dns.flags.truncated == 0 "
@@ -130,6 +130,7 @@ def fixture():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="1.0.0")
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--self-test",action="store_true",help="check the local TShark and NOXVANTE using two example replies")
     group.add_argument("capture",nargs="?",type=Path,help="saved capture path")
@@ -139,7 +140,7 @@ def main():
     if os.geteuid()==0:
         raise SystemExit("Use an ordinary account, without sudo.")
     if not APP.is_file() or hashlib.sha256(APP.read_bytes()).hexdigest()!=EXPECTED:
-        raise SystemExit("Run inside the verified NOXVANTE-4.1.0rc2 folder. Executable missing or hash differs.")
+        raise SystemExit("Run inside the verified NOXVANTE-1.0.0 folder. Executable missing or hash differs.")
     if not os.access(TSHARK,os.X_OK):
         raise SystemExit("Expected /usr/bin/tshark.")
     if args.self_test:
