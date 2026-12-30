@@ -1,6 +1,6 @@
 # NOXVANTE supply-chain review
 
-**1.0.0 · 30 December 2026 · Linux**
+**1.0.1 · 30 December 2026 · Linux**
 
 ## Decision and boundary
 
@@ -28,7 +28,7 @@ sha256sum --strict -c SHA256SUMS
 )
 ```
 
-Verify five payloads including `NOXVANTE-1.0.0-source.zip`. GitHub's automatically generated source archives have different packaging. Only after successful verification, extract the named ZIP into an empty directory and run `sh ci/verify.sh --source` in the extracted root. Compare the rebuilt executable with the separate download using `cmp dist/noxvante.pyz ../noxvante.pyz`. A clean source rebuild does not authenticate a publisher. The source checker reports `signature_verified: false` because SSH verification is external.
+Verify five payloads including `NOXVANTE-1.0.1-source.zip`. GitHub's automatically generated source archives have different packaging. Only after successful verification, extract the named ZIP into an empty directory and run `sh ci/verify.sh --source` in the extracted root. Compare the rebuilt executable with the separate download using `cmp dist/noxvante.pyz ../noxvante.pyz`. A clean source rebuild does not authenticate a publisher. The source checker reports `signature_verified: false` because SSH verification is external.
 
 ## Interruption handling
 

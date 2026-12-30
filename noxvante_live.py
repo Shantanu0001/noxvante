@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""NOXVANTE 1.0.0 foreground DNS pilot for Kali Linux, Python 3.11+.
+"""NOXVANTE 1.0.1 foreground DNS pilot for Kali Linux, Python 3.11+.
 
-Run from the extracted NOXVANTE-1.0.0 directory as an ordinary account.
+Run from the extracted NOXVANTE-1.0.1 directory as an ordinary account.
 Only observe authorized traffic. Trial and default monitor use UDP replies
 from port 53 to port 53053 on 'any'. --guest-dns widens the monitor to ALL
 visible UDP source-port 53 traffic, potentially including other users.
@@ -53,7 +53,7 @@ import tempfile
 import time
 
 APP = Path("dist/noxvante.pyz").resolve()
-PIN = "f722b4980cec5f9ef7798279cc7631d8ab906ccb8fb275fe3f282c5e6b503cc6"
+PIN = "8d740195ca1a562e89c776a2841f5040bb85543c992f1cb334909db9d2189097"
 PCAP_PIN = "6a967b5efbe47cce1f49974c0a9f436afbc0e0ad2ca9cd9ac0984c8ca38e702c"
 CAP, TSHARK = "/usr/bin/dumpcap", "/usr/bin/tshark"
 LAB = "udp src port 53 and dst port 53053"
@@ -373,7 +373,7 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                 allow_abbrev=False)
-    p.add_argument("--version", action="version", version="1.0.0")
+    p.add_argument("--version", action="version", version="1.0.1")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--self-test", action="store_true", help="offline, uses the built-in synthetic fixture")
     mode.add_argument("--trial", action="store_true", help="45 seconds, lab port only")

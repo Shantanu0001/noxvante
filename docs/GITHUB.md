@@ -1,10 +1,10 @@
-# Publishing NOXVANTE 1.0.0
+# Publishing NOXVANTE 1.0.1
 
 ## Release preparation
 
-Use the reviewed source tree on the default branch. Run `sh ci/verify.sh --source` in a clean checkout. Inspect changes, check third-party notices and review commit identities, workflows, logs and artifacts before changing visibility.
+Use the reviewed source tree on the default branch. Run `sh ci/verify.sh --source` in a clean checkout. Inspect changes, check third-party notices and review commit identities, workflows, logs and artifacts before publishing the release.
 
-The release title is **NOXVANTE 1.0.0**. Use a signed annotated tag named `v1.0.0`. Record the SHA-256 digest of the checksum manifest in the tag message and verify the target commit before pushing that tag. Select the existing tag in GitHub Releases. Keep the draft private until the downloaded assets match the signed manifest. Use a regular release for this version. The release number does not establish suitability for operational deployment.
+The release title is **NOXVANTE 1.0.1**. Use a signed annotated tag named `v1.0.1`. Record the SHA-256 digest of the checksum manifest in the tag message and verify the target commit before pushing that tag. Select the existing tag in GitHub Releases. Keep the draft private until the downloaded assets match the signed manifest. Use a regular release for this version. The release number does not establish suitability for operational deployment.
 
 ## Public research repository
 
