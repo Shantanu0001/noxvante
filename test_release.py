@@ -287,13 +287,27 @@ class MonitorTests(unittest.TestCase):
 class ReleaseIdentity(unittest.TestCase):
     def test_product_version(self):
         version = cli("--version").stdout.decode("ascii").strip()
-        self.assertEqual(version, "1.0.0")
+        self.assertEqual(version, "1.0.1")
         for entry in ("dga.py", "noxvante_live.py", "noxvante_pcap.py"):
             result = subprocess.check_output([sys.executable, "-B", "-S", entry, "--version"],
                                              text=True, timeout=15)
             self.assertEqual(result.strip(), version)
-        for name in ("README.md", "CHANGELOG.md", "SECURITY.md", "docs/RELEASE.md"):
-            self.assertIn(version, Path(name).read_text(encoding="utf8"))
+        markers = {
+            "README.md": f"## Release {version}",
+            "SECURITY.md": f"NOXVANTE {version} ",
+            "docs/RELEASE.md": f"# NOXVANTE {version} ",
+            "docs/GITHUB.md": f"`v{version}`",
+            "docs/OPERATIONS.md": f"/opt/noxvante/releases/{version}.",
+            "docs/SUPPLY_CHAIN.md": f"NOXVANTE-{version}-source.zip",
+            "docs/COMPARISON.md": f"NOXVANTE {version}",
+            "docs/CONTROLS.md": f"NOXVANTE {version}",
+        }
+        for name, marker in markers.items():
+            with self.subTest(document=name):
+                self.assertIn(marker, Path(name).read_text(encoding="utf8"))
+        headings = [line for line in Path("CHANGELOG.md").read_text(encoding="utf8").splitlines()
+                    if line.startswith("## ") and line[3:4].isdigit()]
+        self.assertTrue(headings and headings[0].startswith(f"## {version} "))
 
     def test_distribution_metadata(self):
         version = cli("--version").stdout.decode("ascii").strip()

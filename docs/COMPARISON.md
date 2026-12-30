@@ -23,7 +23,7 @@ The original single-file Python CLI combined a generator, date previews, a gener
 
 The original sample contained no approved external incident corpus, endpoint attribution, pretrained classifier or measured operational error rates. Its candidate generation and scheduling code are excluded from the package. Archived analysis outputs from that CLI cannot be compared directly with the new unit of analysis.
 
-## Design choices in NOXVANTE 1.0.0
+## Design choices in NOXVANTE 1.0.1
 
 - Both packet adapters check the executable digest before starting. Keep the release files together.
 - The EVE parser accepts `answer` and `response` in a single-question DNS v3 reply. Confirm that the destination address identifies the client.

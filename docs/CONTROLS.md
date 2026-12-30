@@ -1,4 +1,4 @@
-# NOXVANTE 1.0.0 security and data controls
+# NOXVANTE 1.0.1 security and data controls
 
 ## Privacy and access
 
@@ -23,7 +23,7 @@ Provide an approved RSA encryption certificate in PEM form. Your PKI owner must 
 python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --all --recipient recipient.pem --recipient-pin "$RECIPIENT_PIN" --output noxvante_demo.cms
 ```
 
-The Linux worker invokes /usr/bin/openssl with a pinned certificate, checks expiration and pipes report bytes directly into CMS AES-256-GCM encryption with RSA-OAEP. The recipient’s private key stays outside the worker. The staged report contains ciphertext. Keep the source and SQLite volume protected separately. OpenSSL can buffer the message, so test the largest expected export within your memory limit. The encrypted file cannot establish the sender’s identity. The one-time signature covers the candidate manifest only. It provides no report authentication.
+The Linux worker invokes /usr/bin/openssl with a pinned certificate, checks expiration and pipes report bytes directly into CMS AES-256-GCM encryption with RSA-OAEP. The recipient’s private key stays outside the worker. The staged report contains ciphertext. Keep the source and SQLite volume protected separately. OpenSSL can buffer the message, so test the largest expected export within your memory limit. The encrypted file cannot establish the sender’s identity. The release signature authenticates the checksum manifest. Individual reports require separate authentication.
 
 Decrypt only on the approved receiving host. Use OpenSSL CMS with -decrypt -binary -inform DER, the recipient certificate and its protected private key. Decrypt into a fresh private staging file and only publish or read after successful authentication and process exit. A failed decryption can leave partial bytes. Never pipe unverified bytes into an incident system.
 

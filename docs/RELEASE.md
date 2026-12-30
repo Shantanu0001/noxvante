@@ -1,10 +1,8 @@
-# NOXVANTE 1.0.0 · 30 December 2026
-
-**Development build.** These measurements cover the unreleased source changes in this checkout. The existing signed v1.0.0 tag, manifest and downloads identify the original build. Use a fresh build directory for testing and keep the original distribution separate.
+# NOXVANTE 1.0.1 · 30 December 2026
 
 ## Scope
 
-First release for defensive DNS triage on Linux. Results below cover synthetic examples and regression checks. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
+This maintenance release improves timestamp handling, indicator validation, model provenance and audit reporting. The default detection thresholds and runtime dependencies are unchanged. Results below cover synthetic examples and regression checks. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
 
 ## Reproduce
 
@@ -24,7 +22,7 @@ The last command deliberately returns **7** with a completed below-criteria asse
 | Unit and integration suite | 104 tests of the core and build process plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
-| Load | Three identical output digests for 1,048,576 synthetic records per run. Approximately 28,419 events/s at the median | One shared Linux environment during concurrent validation. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
+| Load | Three identical output digests for 1,048,576 synthetic records per run. Approximately 26,751 events/s at the median | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
 | Reliability exercise | 48 accepted and 12 deliberately rejected jobs, 26,000 events per job | The rejected cases exceeded missing-response limits. See [repeat results](../evidence/repeat.json) |
 | Labeled example | 2 true positives, 1 false positive, 4 true negatives, 1 false negative | [Evaluation](../evidence/research.json) uses a three-site threshold and synthetic watchlist. All five qualification criteria fail |
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Offline, aggregate-only TShark reader for the NOXVANTE 1.0.0 release.
-Run inside the extracted NOXVANTE-1.0.0 directory as an ordinary user.
+"""Offline, aggregate-only TShark reader for the NOXVANTE 1.0.1 release.
+Run inside the extracted NOXVANTE-1.0.1 directory as an ordinary user.
 Only process authorized, closed files. This script never opens a live interface.
 DNS client addresses and names pass through local pipes and NOXVANTE temporary SQLite.
 Use protected local storage. No raw logs or packet payloads are printed.
@@ -21,7 +21,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 APP = Path("dist/noxvante.pyz")
-EXPECTED = "f722b4980cec5f9ef7798279cc7631d8ab906ccb8fb275fe3f282c5e6b503cc6"
+EXPECTED = "8d740195ca1a562e89c776a2841f5040bb85543c992f1cb334909db9d2189097"
 TSHARK = "/usr/bin/tshark"
 FILTER = ("(udp.srcport == 53 || tcp.srcport == 53) && dns.flags.response == 1 "
           "&& dns.flags.opcode == 0 && dns.flags.truncated == 0 "
@@ -130,7 +130,7 @@ def fixture():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="1.0.0")
+    parser.add_argument("--version", action="version", version="1.0.1")
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--self-test",action="store_true",help="check the local TShark and NOXVANTE using two example replies")
     group.add_argument("capture",nargs="?",type=Path,help="saved capture path")
@@ -140,7 +140,7 @@ def main():
     if os.geteuid()==0:
         raise SystemExit("Use an ordinary account, without sudo.")
     if not APP.is_file() or hashlib.sha256(APP.read_bytes()).hexdigest()!=EXPECTED:
-        raise SystemExit("Run inside the verified NOXVANTE-1.0.0 folder. Executable missing or hash differs.")
+        raise SystemExit("Run inside the verified NOXVANTE-1.0.1 folder. Executable missing or hash differs.")
     if not os.access(TSHARK,os.X_OK):
         raise SystemExit("Expected /usr/bin/tshark.")
     if args.self_test:

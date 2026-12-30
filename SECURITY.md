@@ -4,7 +4,7 @@ This release is for authorized evaluation. Keep manual review between a finding 
 
 ## Supported scope
 
-NOXVANTE 1.0.0 is the current release for security reports. No backport commitment has been made. Reproduce on a disposable, unprivileged Linux account using synthetic data if possible.
+NOXVANTE 1.0.1 is the current release for security reports. No backport commitment has been made. Reproduce on a disposable, unprivileged Linux account using synthetic data if possible.
 
 ## Reporting
 

@@ -105,7 +105,7 @@ test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metad
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 39.907s
+Ran 104 tests in 38.308s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -133,7 +133,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 9.371s
+Ran 23 tests in 7.756s
 
 OK
 Python 3.13.5
@@ -243,7 +243,7 @@ test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metad
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 38.008s
+Ran 104 tests in 36.631s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -271,6 +271,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.610s
+Ran 23 tests in 6.698s
 
 OK

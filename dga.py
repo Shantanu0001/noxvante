@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NOXVANTE 1.0.0 — offline DNS review. Linux, Python 3.11+."""
+"""NOXVANTE 1.0.1 — offline DNS review. Linux, Python 3.11+."""
 import argparse
 import os
 import signal
@@ -27,7 +27,7 @@ import idna
 from domains import DEFAULT_LIST, Suffixes, Statistics, Invalid, canonical
 from telemetry import Evaluation, event, ingest, initialize, truth_key, windows
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 MAX_LINE = 65536
 
 

@@ -1,7 +1,7 @@
 # NOXVANTE
 
 **DNS review for security analysts and detection engineers**
-1.0.0 · 30 December 2026 · Linux · First release
+1.0.1 · 30 December 2026 · Linux · Maintenance release
 
 NOXVANTE identifies client time windows worth investigating for possible domain generation algorithm (DGA) activity. It can also check exact hostnames against a reviewed local watchlist. It reports the evidence behind a review and lets a researcher measure a policy against separate incident labels.
 
@@ -22,7 +22,9 @@ The design supports a small Linux lab or an offline review job where raw names s
 | Threat intelligence analyst | Convert a restricted STIX or MISP subset into a time-bounded exact-name list | Rights to share, ownership, validity and withdrawal process |
 | Researcher | Compare rule decisions and an optional model on a later cohort | Representative data, leakage controls and uncertainty estimates |
 
-## Release 1.0.0
+## Release 1.0.1
+
+This maintenance release fixes five-minute window assignment for high-precision Zeek timestamps and tightens response-code and indicator validation. It also records the baseline policy in trained models and rejects inconsistent managed audit streams. See the [changelog](CHANGELOG.md) for compatibility details.
 
 The source distribution contains the batch engine, both packet adapters and the test suite. The standalone `noxvante.pyz` contains the core CLI. Keep the executable and adapters from the same release together. Protocol versions, report schemas and dependency versions have independent numbering.
 
@@ -48,7 +50,7 @@ python3 -I -S dist/noxvante.pyz --version
 python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --summary-only
 ```
 
-The default example accepts 26 records in eight client windows with zero reviews. See [changes](CHANGELOG.md), [contributing](CONTRIBUTING.md) and [first GitHub publication](docs/GITHUB.md). Capture tools are optional for this workflow. The automated adapter tests use stand-ins.
+The default example accepts 26 records in eight client windows with zero reviews. See [changes](CHANGELOG.md), [contributing](CONTRIBUTING.md) and [GitHub publication](docs/GITHUB.md). Capture tools are optional for this workflow. The automated adapter tests use stand-ins.
 
 ## Verify a release download
 
