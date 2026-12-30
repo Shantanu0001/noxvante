@@ -1,26 +1,207 @@
 # Operations and response
 
-## Deployment contract
+Use this guide for a first investigation or a controlled deployment of NOXVANTE 1.0.1. Work as an ordinary Linux user. Process only data you have permission to examine. Keep inputs, configuration, reports and audit records in approved private storage outside the checkout.
 
-Use a local Linux filesystem supporting hard links and directory fsync. The scheduler must deliver one immutable, closed file for each sensor and time partition. A live log can change during processing. The program checks for replacement and metadata changes through the end of each read. It cannot prove completeness or identify all changes on network filesystems.
+[First run](#first-run) · [Sensor checks](#sensor-checks) · [Investigation](#investigate-a-review) · [Ongoing monitoring](#ongoing-monitoring) · [Packet capture](#packet-capture) · [Recovery](#audit-and-recovery)
 
-Each batch uses a temporary SQLite database, then publishes a private result. The process explicitly limits the main database page count. Journals, SQLite temporary files, sort space, input files and staged output are additional. Put temporary storage on a restricted encrypted volume with a quota. Monitor disk bytes, inodes, job runtime and memory. A database size cap alone cannot protect a full volume.
+## First run
 
-## Linux service pilot
+Download the seven maintainer assets from the [release page](https://github.com/Shantanu0001/noxvante/releases/tag/v1.0.1) into an empty private directory. Verify the signing identity through an independent channel. Follow the [SSH signature and manifest procedure](SUPPLY_CHAIN.md) first. Stop on any failure. The signed manifest covers the named source ZIP, executable, public key, SBOM and release guide.
 
-The supplied deploy/noxvante@.service is a one-shot **template**. The systemd manager and target host must be tested before rollout. No timer is supplied because rotation and file-close times belong to the collector.
+After successful verification, run this from the asset directory. It assumes `unzip`, Python 3.11+ with SQLite, OpenSSL, Unicode-enabled libpsl, a shell and a private temporary filesystem where test programs can execute.
 
-1. Have the administrator provision a locked service account named noxvante. Place the approved release under /opt/noxvante/releases/1.0.1. Make the application and policy root-owned, read-only by the service user. Set /opt/noxvante/current to the approved release directory. Verify /usr/bin/python3 points to the tested interpreter.
-2. Copy the reviewed Zeek or EVE policy to /etc/noxvante/policy.toml. This template assumes the bundled suffix list and disabled watchlist. To enable a local manifest or PSL, pin the reviewed hashes in the policy and add --watch or --psl with absolute paths to the service invocation. Run a new acceptance test after any change.
-3. Provision /var/lib/noxvante/inbox as read-only to the worker and /var/lib/noxvante/outbox as mode 0700 owned by the worker. Keep input and output directories separate. Do not allow untrusted users to manipulate those directories. Set partition IDs using only ASCII letters, digits and underscores. One partition must cover complete aligned windows for a single sensor.
-4. Inspect and verify the unit with systemd-analyze verify deploy/noxvante@.service. Have the platform owner install the approved template under /etc/systemd/system and reload the service manager. In staging, give the worker read access to a copy of examples/dns.jsonl as inbox/canary001.jsonl.
-5. Start noxvante@canary001.service. Check the journal and outbox/canary001.jsonl. Require eight windows and zero reviews with the unmodified pilot profile. Repeat with a new ID using a rejected fixture. Verify no output, the expected failure event and a monitor notification. Repeat the valid input under another ID before switching any real feed into shadow mode.
+```sh
+(
+  set -eu
+  umask 077
+  test ! -e NOXVANTE-1.0.1
+  test ! -L NOXVANTE-1.0.1
+  unzip -n NOXVANTE-1.0.1-source.zip
+  cd NOXVANTE-1.0.1
+  sh ci/verify.sh --source
+  cmp dist/noxvante.pyz ../noxvante.pyz
+  python3 -I -S dist/noxvante.pyz --version
+)
+```
 
-The template isolates networking, restricts writes and sets an initial 512 MiB process memory budget, eight tasks and a 30-minute timeout. These are commissioning choices. Test them on your host. Limit the total number of simultaneous instances in the scheduler. Monitor job absence separately since a job that never starts produces no audit events.
+Continue only if the block succeeds and reports `1.0.1`. The subshell leaves you in the asset directory. Run `cd NOXVANTE-1.0.1` before the remaining commands.
+
+If you built from an independently trusted checkout, use the checkout root instead. A fresh ordinary clone or fresh extracted source avoids stale ignored executables. Version 1.0.1 checks an exact inventory and can reject linked worktrees with a `.git` file. Keep extra files outside the tree. Use the explicit `--source` option. The older no-argument verifier expects a different signature format.
+
+## Sensor checks
+
+The packaged examples let you check the format, policy and output before handling operational data. Each block runs independently from the verified source root and creates a new private results directory. Use a protected home directory for these exercises.
+
+### Zeek transactions
+
+```sh
+(
+  set -eu
+  umask 077
+  out=$(mktemp -d "$HOME/noxvante-zeek.XXXXXXXX")
+  printf 'Results in %s\n' "$out"
+  python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl \
+    --config deploy/pilot.toml \
+    --output "$out/noxvante_zeek001.jsonl" 2>"$out/audit.jsonl"
+  tail -n 1 "$out/noxvante_zeek001.jsonl"
+  cat "$out/audit.jsonl"
+)
+```
+
+Expect 26 accepted transactions, one missing response, eight windows, zero reviews and exit 0. The example uses JSON lines. The usual tab-separated Zeek log needs a reviewed conversion or a JSON export. Check `ts`, `id.orig_h`, `query` and the response fields against the [input contract](METHODS.md).
+
+### Suricata EVE v3 replies
+
+```sh
+(
+  set -eu
+  umask 077
+  out=$(mktemp -d "$HOME/noxvante-eve.XXXXXXXX")
+  printf 'Results in %s\n' "$out"
+  python3 -I -S dist/noxvante.pyz detect examples/eve.jsonl \
+    --config deploy/eve.toml \
+    --output "$out/noxvante_eve001.jsonl" 2>"$out/audit.jsonl"
+  tail -n 1 "$out/noxvante_eve001.jsonl"
+  cat "$out/audit.jsonl"
+)
+```
+
+Expect two accepted replies, one excluded request, one excluded non-DNS record, one window, zero reviews and exit 0. Check that `dns.version` is 3, the reply has a single question and `dest_ip` is the client at your sensor. Older or normalized feeds can use different address semantics. A request that never receives a reply is invisible to this profile.
+
+As a negative control, running the Zeek example through the EVE profile should exit 2 and leave no new report. Keep the two audit streams separate.
+
+### Your own closed file
+
+For a first authorized run, arrange one closed, time-aligned Zeek JSON file at `$HOME/noxvante-input/zeek.jsonl` on approved storage. Adjust the input path for your installation. For EVE, replace both the path and the policy with the corresponding EVE file and `deploy/eve.toml`. Review the sample limits with the sensor owner before using them routinely.
+
+```sh
+(
+  set -eu
+  umask 077
+  source_file="$HOME/noxvante-input/zeek.jsonl"
+  test -f "$source_file"
+  test ! -L "$source_file"
+  out=$(mktemp -d "$HOME/noxvante-run.XXXXXXXX")
+  printf 'Results in %s\n' "$out"
+  python3 -I -S dist/noxvante.pyz detect "$source_file" \
+    --config deploy/pilot.toml \
+    --output "$out/noxvante_batch001.jsonl" 2>"$out/audit.jsonl"
+  tail -n 1 "$out/noxvante_batch001.jsonl"
+  python3 -I -S deploy/monitor.py --max-review-fraction 0.50 \
+    < "$out/audit.jsonl"
+)
+```
+
+On failure, inspect the audit file in the printed directory. The detector and the monitor have separate exit codes. The monitor's 0.50 is an illustrative ceiling on the share of windows that require review. It is independent of the detector's 0.50 NXDOMAIN fraction inside one window.
+
+A successful native detection report contains one JSON object per reviewed window followed by a final `summary`. Check `input.accepted`, `input.rejected`, `input.excluded`, `missing_responses`, `fallback_events` and `windows` before interpreting `reviews`. The terminal audit does not include all exclusion counts. Compare the summary with the upstream collector. Keep the original input available under the applicable retention policy.
+
+## Investigate a review
+
+1. **Check coverage.** Confirm the sensor, policy digest, input digest, timestamps and whether the window was complete. Inspect the reason codes. A matching hostname can produce a review with zero NXDOMAIN replies.
+2. **Locate the observation.** The window includes `start` and excludes `end`, in UTC Unix seconds. The default report removes the client IP and sample names. More than one client may match the same time and counts. Use the protected source and, when approved, a separately authorized token or raw replay into a new restricted output. Do not infer a client from the row order.
+3. **Resolve the device.** Correlate the original client IP with the DHCP lease, network translation or endpoint inventory at the observation time. An upstream resolver may represent many endpoints. Keep the case unassigned if the client cannot be established.
+4. **Check competing explanations.** Review resolver health, search suffix expansion, software retries, recent configuration changes and other clients sharing the pattern. Compare exact matches against the approved list and its validity. The sample name and lowest SID are independent aggregates.
+5. **Corroborate.** Look for process ancestry, endpoint DNS events and subsequent network connections on the same device. Record which evidence links a process to a query or a destination. A lookup alone does not establish an application connection.
+6. **Record the disposition.** Classify the finding as explained, unresolved or escalated under the local incident procedure. A family attribution needs independent evidence such as a verified endpoint finding with supporting analysis. Never assign an incident label from the detector's own output alone.
+
+**Example decision.** The supplied three-site replay flags one client after three failed sites in four replies. Another client hits the example watchlist after a successful reply. The first calls for checking the failure pattern. The second calls for checking the indicator, who queried it and what followed. Neither observation by itself authorizes containment.
+
+## Ongoing monitoring
+
+For a live environment with an existing sensor, start with a read-only pilot. The collector can run continuously. NOXVANTE processes a completed interval after the collector closes it. Expect the window duration, a late-data allowance and processing time to affect latency.
+
+```mermaid
+flowchart TD
+    Z["Zeek DNS JSON"] --> C["Collector closes aligned files"]
+    E["Suricata EVE v3"] --> C
+    C --> J["One local job per sensor and partition"]
+    J --> R["Private report"]
+    J --> A["Job audit and coverage checks"]
+    R --> H["Analyst investigation"]
+    A --> H
+    R -.-> S["Optional managed SIEM collector"]
+```
+
+### Delivery contract
+
+- Choose one observation point per feed. Verify that the client address represents the device being investigated. Keep Zeek transactions separate from EVE replies and avoid double ingestion.
+- Align files by event time to the policy window and offset. At the defaults, a partition could cover 12:00:00 UTC up to but excluding 12:05:00 UTC. Buffer late arrivals for an agreed period and record gaps. A partition may contain several whole windows. Never split one across two jobs.
+- A client with ten eligible failed sites can trigger one review in a complete file and zero in each of two five-site fragments. Every invocation builds a new temporary database. Adding the resulting review counts cannot recover the missing decision.
+- Deliver an immutable, closed regular file. The worker checks file identity and metadata during the read. It cannot establish collector completeness. A changing log is unsuitable for batch input.
+- Have the scheduler retain the sensor instance, partition boundaries, input digest, policy digest, build identity, attempt ID and accepted output revision. A retry gets a fresh output path. Mark replacement results explicitly and count each logical partition once. The bundled monitor counts executions, including successful retries.
+- Budget private storage for input, SQLite, journals, temporary sorts and staged reports. A database page limit covers only the main database. Use a local filesystem supporting hard links and directory fsync. Monitor disk space, inodes, memory, latency and missed schedules.
+
+### Linux service pilot
+
+The bundled [service template](../deploy/noxvante@.service) runs one offline job. It has no timer or live capture process. The administrator installs it only after review on the target host.
+
+1. Provision a locked account named `noxvante`. Place the approved release under /opt/noxvante/releases/1.0.1. Set `/opt/noxvante/current` to that release. Keep code and policy root-owned and read-only to the worker. Verify `/usr/bin/python3`, the executable digest and the required filesystem semantics.
+2. Copy one reviewed policy to `/etc/noxvante/policy.toml`. The example uses the bundled suffix list and disabled watchlist. A custom list or suffix snapshot needs reviewed policy pins and matching absolute `--watch` or `--psl` paths in the invocation. Retest after each change.
+3. Provision `/var/lib/noxvante/inbox` read-only for the worker and `/var/lib/noxvante/outbox` owned by the worker with mode `0700`. Exclude untrusted writers. When using the retention helper, require the instance name to match `noxvante_[A-Za-z0-9_]{1,100}`. The template preserves the instance name in the report filename.
+4. Verify the unit using `systemd-analyze verify deploy/noxvante@.service`. Have the platform owner install the approved template and reload the manager. In staging, copy the fixture for the selected profile under the inbox name below. Start only the matching instance.
+5. Confirm the journal shows a completed job and the outbox contains the expected report. Run a rejected fixture under a fresh ID and check for failure, absent output and operator notification. Rehearse recovery before enabling a schedule.
+
+| Profile | Fixture | Inbox and outbox basename | Service instance | Expected windows / reviews |
+| --- | --- | --- | --- | --- |
+| Zeek | `examples/dns.jsonl` | `noxvante_zeek001.jsonl` | `noxvante@noxvante_zeek001.service` | 8 / 0 |
+| EVE | `examples/eve.jsonl` | `noxvante_eve001.jsonl` | `noxvante@noxvante_eve001.service` | 1 / 0 |
+
+The template uses a private network, limited writes, a 512 MiB memory limit, eight tasks and a 30-minute start timeout. Test these values against peak volume and control concurrency. Monitor missing jobs independently. A job that never runs emits no audit event.
+
+### Forwarding and retention
+
+For ECS-style or Splunk HEC-style files, follow [controls and output layouts](CONTROLS.md). A separate authorized collector handles credentials, transport and retry management. A successful zero-review export can be empty. Keep the terminal audit with the export. Preserve native summary counters separately if you need full exclusion accounting.
+
+Use one sensor, application build and effective policy per metrics stream. Version 1.0.1 checks sensor and managed configuration agreement. It can still pool different version labels or different unmanaged CLI settings. The monitoring utility accepts trusted JSON lines, not raw journal prefixes.
+
+Preview [retention](CONTROLS.md) against the actual outbox and reconcile the eligible count with an independently reviewed list. Only suitable owner-only single-link files named with the required prefix and `.jsonl` or `.cms` qualify. The helper does not clean up source logs, backups, staging remnants, live history or SIEM copies.
+
+## Packet capture
+
+Read [SECURITY.md](../SECURITY.md) and verify the installed Wireshark packages and distribution fixes first. Use a patched TShark and only an approved capture scope. The adapters require the matching `dist/noxvante.pyz`. Both refuse to run as root.
+
+### Check the adapters offline
+
+```sh
+python3 -I -S noxvante_pcap.py --self-test
+python3 -I -S noxvante_live.py --self-test
+```
+
+Both self-tests use synthetic data and TShark. Neither exercises live capture permissions or measures actual coverage. The live adapter also needs accessible private scratch space under `/dev/shm`. For a closed file, pass its path to `python3 -I -S noxvante_pcap.py`. The saved-file adapter considers visible UDP or TCP replies from port 53. It stops above two million selected frames. Use an external processing deadline and resource budget because unselected frames can still take time to decode.
+
+### Authorized foreground trial
+
+Use an approved Linux test host, a private home directory, a stable clock and existing Dumpcap capture permission for the ordinary account. Both live modes use the Linux `any` interface. If authorization excludes any of those interfaces, use a narrower approved sensor feed instead.
+
+1. Start `python3 -I -S noxvante_live.py --trial`. The trial lasts 45 seconds and selects UDP replies from source port 53 to destination port 53053.
+2. If the lab authorizes an actual DNS lookup, run `dig -4 -b '0.0.0.0#53053' example.org` in a second terminal during the trial. Check local resolver behavior if no eligible response appears. The port filter cannot identify a process.
+3. Inspect partial intervals, selected and accepted counts, skipped or rejected records and the final drop counter. A partial window establishes only the observed portion. Missing or positive drop counts degrade the result.
+4. For a longer foreground pilot, `python3 -I -S noxvante_live.py --monitor --minutes 15` retains that same narrow port filter. Only when permission covers all visible UDP replies from port 53 may the operator add `--guest-dns`. An ordinary VM may see only its own traffic. TCP, encrypted DNS and traffic outside the sensor's view remain gaps.
+
+The live process closes five-minute windows with five seconds of grace. The first interval and early final closes are partial. A bucket exceeding 25,000 converted events or 12 MiB stops the pilot. The monitor defaults to 60 minutes and accepts 1–1,440 minutes. Ctrl+C requests a final drain. No background service or capture replay is provided.
+
+Both adapters select standard, non-truncated, single-question replies. They emit aggregates and use the default behavior rule without a watchlist or trained model. They read the four-bit DNS header response code. Check extended response-code handling before comparing categories to a log feed.
+
+| Event | Interpretation |
+| --- | --- |
+| `running` | Cumulative progress. Avoid adding these counts to final totals. |
+| `summary` or `review` | One interval with accepted data, possibly several clients. Use independent source logs for attribution. |
+| `idle` or `no_data` | No usable observations for the period. Check visibility before drawing conclusions. |
+| `degraded` or `error` | Investigate packet loss, skipped data, permissions, resource limits and clock stability. |
+| `finished` | Session totals. Inspect partial intervals separately. |
+
+Live history is opt-in with `--save`. The monitor creates a private locking directory even without saving. It writes no PCAP. The optional `~/.noxvante-live/windows.jsonl` holds up to 288 interval records from the preceding 24 hours, pruned only on saved starts and writes. It can persist while stopped and omits the terminal drop report. Protect memory, scratch space, swap and backups. The `--purge` option removes this monitor's saved history only.
+
+## Before relying on the results
+
+Run in observation mode first. Compare known test transactions, sensor totals and time alignment. Rehearse restart, packet loss, late delivery, duplicate processing and rollback. Agree on workload, response time and coverage limits with the team. Use independently confirmed cases and review an unflagged sample before making accuracy claims. Preserve human review for any response decision.
+
+The [release evaluation](RELEASE.md) intentionally exits 7 on its synthetic labels. The illustrative support and accuracy requirements fail. A completed unlabeled job only establishes that processing finished.
 
 ## Audit and recovery
 
-With --config or --audit, stderr receives JSON start and completion or failure events with a run ID and elapsed milliseconds. Completion records include input SHA-256 and accepted/rejected counts. Audit output omits client IPs and queried names. Keep digests restricted. Interactive errors and command-line argument parsing can include paths. Do not put secrets in arguments.
+With `--config` or `--audit`, stderr receives JSON start and completion or failure events with a run ID and elapsed milliseconds. Completion records include input SHA-256 and accepted/rejected counts. Audit output omits client IPs and queried names. Keep digests restricted. Interactive errors and command-line argument parsing can include paths. Do not put secrets in arguments.
 
 | Exit | Meaning | Action |
 | --- | --- | --- |
@@ -33,10 +214,8 @@ With --config or --audit, stderr receives JSON start and completion or failure e
 | 7 | Completed evaluation below criteria | Retain the diagnostic report. Withhold promotion and investigate failures |
 | 130 / 143 | Interrupted or terminated | Check the native summary and job log. Use a new ID if a complete file exists |
 
-Treat other exits, missing completion events or missing native summaries as failures. SIEM streams use the final audit event instead. Stage files start with .noxvante-. Publication uses a private file, flush, file fsync, a create-only hard link and directory fsync. A crash after link creation can leave a complete target with no success audit. A forced kill may also leave private staging files. Reconcile the job ID and hashes before any retry. Clean up only after confirming no worker owns the files. There is no exactly-once guarantee across renamed partitions.
+Treat other exits, missing completion events or missing native detection summaries as failures. SIEM streams use the final audit event instead. Stage files start with .noxvante-. Publication uses a private file, flush, file fsync, a create-only hard link and directory fsync. A crash after link creation can leave a complete target with no success audit. A forced kill may also leave private staging files. Reconcile the job ID and hashes before any retry. Clean up only after confirming no worker owns the files. There is no exactly-once guarantee across renamed partitions.
 
-## SOC triage and rollback
-
-In redacted mode, re-query the controlled local partition under an approved token or raw policy when attribution is needed. Check first for sensor loss, resolver failures, NAT, shared proxies, stale software settings or search-suffix expansion. Pull the complete sequence for the client and half-open time range. Check process ancestry and outbound connection records. A matching name can be legitimate or compromised. Escalate according to local incident policy and record the disposition independently of the rule.
+### Rollback
 
 Alert the operations owner on nonzero exits, unexpected review volume, missing scheduled partitions, increased fallback or rejection rates, or a new client concentration. Freeze alert forwarding during suspected regressions. Keep the original partition, application hash, policy and indicator snapshot. Restore the previously approved application and matching policy as a pair, rerun the canary and replay with a new ID. Retain both results. Restrict client-level output and apply the organization's evidence retention policy.
