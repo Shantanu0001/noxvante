@@ -1,6 +1,7 @@
 """Zeek JSON input, offline window aggregation and independent label evaluation."""
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from ipaddress import ip_address
 import json
 import math
@@ -19,12 +20,13 @@ def reject_constant(_):
     raise Invalid("invalid_json_number")
 
 
-def obj(line):
+def obj(line, *, parse_float=float):
     try:
-        data = json.loads(line, object_pairs_hook=unique_fields, parse_constant=reject_constant)
+        data = json.loads(line, object_pairs_hook=unique_fields,
+                          parse_constant=reject_constant, parse_float=parse_float)
     except Invalid:
         raise
-    except (ValueError, RecursionError):
+    except (ValueError, RecursionError, InvalidOperation):
         raise Invalid("invalid_json") from None
     if not isinstance(data, dict):
         raise Invalid("expected_object")
@@ -48,6 +50,8 @@ def response(data):
         raise Invalid("bad_rcode")
     if name is not None:
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", name):
+            raise Invalid("bad_rcode_name")
+        if name.isdecimal():
             raise Invalid("bad_rcode_name")
         name = name.upper()
         if name == "-":
@@ -91,7 +95,7 @@ def eve_response(data):
         parsed = datetime.fromisoformat(stamp)
         if parsed.tzinfo is None:
             raise ValueError
-        ts = parsed.timestamp()
+        ts = parsed.astimezone(timezone.utc).replace(microsecond=0).timestamp()
     except (ValueError, OverflowError, OSError):
         raise Invalid("invalid_eve_timestamp") from None
     if not dns.get("rcode") or dns["rcode"] == "-":
@@ -101,13 +105,14 @@ def eve_response(data):
 
 
 def event(line, psl, seconds, offset, sensor="zeek"):
-    data = obj(line)
+    # Preserve decimal Unix seconds until flooring, even one ns below a boundary.
+    data = obj(line, parse_float=Decimal if sensor == "zeek" else float)
     if sensor == "eve3":
         data = eve_response(data)
     if data.get("opcode", 0) != 0:
         raise Invalid("non_query_opcode")
     ts = data.get("ts")
-    if type(ts) not in (int, float) or not 0 <= ts < 253402300800:
+    if type(ts) not in (int, float, Decimal) or not 0 <= ts < 253402300800:
         raise Invalid("invalid_timestamp")
     start = (int(ts) - offset) // seconds * seconds + offset
     ip = client(data.get("id.orig_h"))

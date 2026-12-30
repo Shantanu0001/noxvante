@@ -1,10 +1,24 @@
 """Export aggregate metrics from a trusted local batch audit stream. No individual identifiers."""
 import argparse
 import json
+import re
 import sys
 
 
+def stream_identity(record):
+    # Older example streams lack both fields. Never pool them with managed jobs.
+    sensor = record.get("sensor")
+    digest = record.get("config_sha256")
+    if "sensor" in record and sensor not in ("zeek", "eve3"):
+        raise ValueError
+    if "config_sha256" in record:
+        if sensor is None or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError
+    return sensor, digest
+
+
 def measure(stream, maximum):
+    identity = None
     pending = set()
     finished = set()
     totals = dict(started=0,completed=0,failed=0,qualification_failed=0,windows=0,
@@ -26,7 +40,11 @@ def measure(stream, maximum):
         finished.add(run)
         totals[kind]+=1
         if kind=="completed":
-            if record["status"] not in (0,7):
+            current = stream_identity(record)
+            if identity is not None and current != identity:
+                raise ValueError
+            identity = current
+            if type(record["status"]) is not int or record["status"] not in (0,7):
                 raise ValueError
             totals["qualification_failed"]+=int(record["status"]==7)
             for key in ("windows","reviews","accepted","rejected","missing_responses","elapsed_ms"):
@@ -34,7 +52,9 @@ def measure(stream, maximum):
                 if type(v) is not int or not 0<=v<2**53:
                     raise ValueError
                 totals[key]+=v
-            if record["reviews"]>record["windows"] or record["missing_responses"]>record["accepted"]:
+            if not 0 < record["windows"] <= record["accepted"]:
+                raise ValueError
+            if record["reviews"] > record["windows"] or record["missing_responses"] > record["accepted"]:
                 raise ValueError
     totals["unfinished"]=len(pending)
     totals["review_ratio"]=totals["reviews"]/max(1,totals["windows"])

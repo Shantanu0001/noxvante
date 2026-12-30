@@ -123,6 +123,30 @@ class NewControls(unittest.TestCase):
               "--valid-from","2026-01-01T00:00:00Z","--valid-until","2030-01-01T00:00:00Z")
         self.assertIn(b"\tsoc\tmisp:",p.stdout)
 
+    def test_misp_source_ids(self):
+        from intel import misp
+        data = json.loads(Path("examples/misp.json").read_bytes())
+        item = data["Event"]["Attribute"][0]
+        args = (data, "2026-01-01T00:00:00Z", "2030-01-01T00:00:00Z")
+        original = item["uuid"]
+        item["uuid"] = original.upper()
+        self.assertEqual(next(misp(*args))[-1], "misp:"+original)
+        for invalid in ("", None, "x", "00000000-0000-0000-0000-000000000000"):
+            item["uuid"] = invalid
+            self.assertRaises(ValueError, list, misp(*args))
+
+    def test_stix_source_ids(self):
+        from intel import stix
+        data = json.loads(Path("examples/stix.json").read_bytes())
+        item = data["objects"][0]
+        original = item["id"]
+        for ident in ("indicator--", "indicator--bad", "indicator--"+"0"*36):
+            item["id"] = ident
+            self.assertRaises(ValueError, list, stix(data))
+        item["id"] = original
+        data["objects"].append(dict(item, id="indicator--"+original.split("--")[1].upper()))
+        self.assertRaises(ValueError, list, stix(data))
+
     def test_legacy_watch_refused(self):
         self.out.write_text("9200011\t1\twatch.example.net\n")
         cli("rules",self.out,status=2)
@@ -177,6 +201,19 @@ class NewControls(unittest.TestCase):
         cli(*job,"--model",self.out,"--model-pin",sha(self.out),"--psl","public_suffix_list.dat",
             "--sensor","zeek","--all")
 
+    def test_training_baseline_provenance(self):
+        events, truth = cohort(self.d)
+        policy = Path("examples/replay.toml")
+        watch = Path("examples/watch.tsv")
+        cli("detect", events, "--truth", truth, "--watch", watch, "--config", policy,
+            "--fit-until", str(START+300), "--output", self.out)
+        model = json.loads(self.out.read_bytes())
+        self.assertEqual(model["baseline_policy"], {
+            "seconds":300, "offset":0, "min_sites":3, "min_ratio":0.5,
+            "watch_sha256":sha(watch), "config_sha256":sha(policy),
+            "version":cli("--version").stdout.decode().strip()
+        })
+
     def test_client_leakage_blocked(self):
         e,t=cohort(self.d,True)
         cli("detect",e,"--truth",t,"--fit-until",str(START+300),"--output",self.out,status=3)
@@ -219,6 +256,28 @@ class MonitorTests(unittest.TestCase):
         from deploy.monitor import measure
         result=measure(Path("evidence/ecs-audit.jsonl").read_text().splitlines()[:1],1)
         self.assertEqual((result["unfinished"],result["attention"]),(1,1))
+
+    def test_monitor_identity(self):
+        from deploy.monitor import measure
+        base = [json.loads(row) for row in Path("evidence/ecs-audit.jsonl").read_text().splitlines()]
+        def job(run, **fields):
+            return [json.dumps(dict(base[0], run=run)), json.dumps(dict(base[1], run=run, **fields))]
+        managed = dict(sensor="zeek", config_sha256="a"*64)
+        first = job("first", **managed)
+        self.assertEqual(measure(first + job("second", **managed), 1)["windows"], 16)
+        for other in ({}, {"sensor":"zeek"}, dict(managed, sensor="eve3"),
+                      dict(managed, config_sha256="b"*64)):
+            self.assertRaises(ValueError, measure, first + job("second", **other), 1)
+        for bad in ({"config_sha256":"a"*64}, {"sensor":"zeek","config_sha256":"bad"}):
+            self.assertRaises(ValueError, measure, job("bad", **bad), 1)
+
+    def test_monitor_impossible_counts(self):
+        from deploy.monitor import measure
+        start, end = Path("evidence/ecs-audit.jsonl").read_text().splitlines()
+        for fields in ({"accepted":1}, {"windows":0, "reviews":0}, {"status":False},
+                       {"reviews":9}, {"missing_responses":27}):
+            row = json.dumps(dict(json.loads(end), **fields))
+            self.assertRaises(ValueError, measure, [start, row], 1)
 
     def test_duplicated_job(self):
         from deploy.monitor import measure

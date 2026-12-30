@@ -2,6 +2,7 @@
 from datetime import datetime
 from hashlib import sha256
 import re
+from uuid import UUID
 from domains import canonical
 from ops import bounded_read, StopBatch
 from telemetry import obj
@@ -31,6 +32,19 @@ def check_entry(sid, rev, host, start, end, owner, source, psl):
     return sid,rev,name,start,end,owner,source
 
 
+def source_uuid(value):
+    """Accept a non-nil hyphenated UUID and normalize case before deduplication."""
+    if not isinstance(value, str) or len(value) != 36:
+        raise ValueError("invalid_source_uuid")
+    try:
+        identifier = UUID(value)
+    except ValueError:
+        raise ValueError("invalid_source_uuid") from None
+    if not identifier.int or str(identifier) != value.lower():
+        raise ValueError("invalid_source_uuid")
+    return str(identifier)
+
+
 def stix(bundle):
     if bundle.get("type") != "bundle" or not isinstance(bundle.get("objects"), list):
         raise ValueError("expected_stix_bundle")
@@ -39,7 +53,10 @@ def stix(bundle):
         if not isinstance(item,dict) or item.get("type") != "indicator":
             raise ValueError("indicator_only_bundle_required")
         ident = item.get("id")
-        if not isinstance(ident,str) or not ident.startswith("indicator--") or ident in seen:
+        if not isinstance(ident,str) or not ident.startswith("indicator--"):
+            raise ValueError("invalid_indicator_id")
+        ident = "indicator--" + source_uuid(ident[len("indicator--"):])
+        if ident in seen:
             raise ValueError("invalid_or_multiple_indicator_versions")
         seen.add(ident)
         if item.get("spec_version") != "2.1" or item.get("pattern_type") != "stix":
@@ -65,10 +82,10 @@ def misp(bundle, start, end):
     for item in event["Attribute"]:
         if (not isinstance(item,dict) or item.get("type") not in ("domain","hostname")
                 or item.get("to_ids") is not True or item.get("deleted") or item.get("Tag")
-                or item.get("disable_correlation") or not isinstance(item.get("uuid"),str)):
+                or item.get("disable_correlation")):
             raise ValueError("unsupported_misp_attribute")
         yield (item.get("x_noxvante_sid"),item.get("x_noxvante_rev"),item.get("value"),
-               timestamp(start),timestamp(end),"misp:"+item["uuid"])
+               timestamp(start),timestamp(end),"misp:"+source_uuid(item.get("uuid")))
 
 
 def convert(db,args,psl,report):

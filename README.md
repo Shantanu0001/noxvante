@@ -61,7 +61,7 @@ results=$(mktemp -d "$HOME/noxvante-results.XXXXXXXX") &&
 python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --config examples/replay.toml --watch examples/watch.tsv --truth examples/truth.jsonl --output "$results/demo.jsonl"
 ```
 
-The default policy produces zero reviews. The replay policy lowers the site threshold to three and enables an example watchlist. It produces three reviews. Reusing an output path exits with code 6. Never deploy sample rules or treat test names as malicious.
+The default policy produces zero reviews. The replay policy lowers the site threshold to three and enables an example watchlist. It produces three reviews and deliberately exits with code 7. The report is complete, but the synthetic data fails the qualification criteria. Reusing an output path exits with code 6. Never deploy sample rules or treat test names as malicious.
 
 ## Architecture
 

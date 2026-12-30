@@ -92,6 +92,13 @@ class Trainer:
                      weights=weights[1:],bias=weights[0],train_windows=n,split=self.split,
                      train_clients=len(self.early),holdout_clients=len(self.late),
                      data_sha256=report["input"]["sha256"],truth_sha256=report["truth"]["sha256"])
+        # Baseline decisions depend on this policy, unlike the fitted coefficients.
+        model["baseline_policy"] = {
+            **report["policy"],
+            "watch_sha256": report.get("watch", {}).get("sha256", "disabled"),
+            "config_sha256": report.get("config_sha256"),
+            "version": report["version"],
+        }
         baseline,shadow = Evaluation(),Evaluation()
         for r,y in self.holdout:
             baseline.add(r,y)
