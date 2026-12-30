@@ -23,21 +23,14 @@ The original single-file Python CLI combined a generator, date previews, a gener
 
 The original sample contained no approved external incident corpus, endpoint attribution, pretrained classifier or measured operational error rates. Its candidate generation and scheduling code are excluded from the package. Archived analysis outputs from that CLI cannot be compared directly with the new unit of analysis.
 
-## Changes since 4.0.0
+## Design choices in NOXVANTE 1.0.0
 
-- The previously separate live and saved-capture adapters now pin the candidate executable. Mixing them with the older zipapp fails the identity check. Keep each release intact.
-- The EVE parser accepts both the documented example value `answer` and the adapter value `response`. It rejects explicit negative QR flags and unknown direction strings. Version 3 and a single question remain required. The test covers both forms and the destination IP assumption.
-- HMAC key files must have one link and mode 0400 or 0600. The saved-capture reader rejects final symlinks, reads the already opened file via stdin and checks its identity afterward. Use a trusted directory and a stream-readable capture.
-- The live self-test builds a renamed synthetic fixture with the same boundary conditions in memory. Unknown loss statistics now trigger a degraded status. Unexpected saved history fields are refused. A separate history directory prevents mixing old reports.
-- Third-party terms stay in the distribution. The executable contains the new LICENSE and NOTICE. Rebuilt artifacts have new hashes. Earlier signatures, external CI templates and historical reports are excluded.
-- Existing policy schema 2 and summary schema 4 remain. Deploy the matching policy with the corresponding release. Version 3 policies and older three-column lists are incompatible.
-
-## Changes in 4.1.0rc2
-
-- NOXVANTE uses new executable and adapter names, service paths, integration keys and a separate private history directory. The previous installation remains independent.
-- The updated suffix data and idna version can affect which observations group together. Replay an approved sample before migrating policy or model results.
-- A fixed build inventory, component digests and signed manifest make substitutions easier to detect. The [supply-chain review](SUPPLY_CHAIN.md) explains which checks still depend on the operator.
-- The batch worker now handles cancellation while it is acquiring temporary storage. An interruption test exercises both the scratch directory and staging file.
+- Both packet adapters check the executable digest before starting. Keep the release files together.
+- The EVE parser accepts `answer` and `response` in a single-question DNS v3 reply. Confirm that the destination address identifies the client.
+- HMAC key files require one link and mode 0400 or 0600. The capture reader checks the file identity before and after decoding.
+- The live monitor reports unknown loss statistics as degraded. Saved history is opt-in.
+- The batch worker defers cancellation while acquiring temporary storage. Tests cover interruptions during scratch directory and staging file creation.
+- The [supply-chain review](SUPPLY_CHAIN.md) describes the source inventory, component hashes and manifest verification.
 
 ## Existing systems
 

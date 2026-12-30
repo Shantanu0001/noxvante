@@ -1,4 +1,4 @@
-# Version 4 controls
+# NOXVANTE 1.0.0 security and data controls
 
 ## Privacy and access
 

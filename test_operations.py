@@ -250,7 +250,7 @@ class BatchTests(unittest.TestCase):
         self.assertRaises(Invalid,event,json.dumps(data),PSL,300,0,"eve3")
 
 
-class ReleaseCandidateTests(unittest.TestCase):
+class ReleaseTests(unittest.TestCase):
     def test_v3_answer_and_response_equivalence(self):
         def parse(kind):
             row = {**EVE,"dns":{**EVE["dns"],"type":kind,"qr":True}}

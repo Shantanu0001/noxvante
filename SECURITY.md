@@ -1,14 +1,14 @@
 # Security and data handling
 
-This candidate is for authorized evaluation. Keep manual review between a finding and any action. No public support or vulnerability-response SLA is established.
+This release is for authorized evaluation. Keep manual review between a finding and any action. No public support or vulnerability-response SLA is established.
 
 ## Supported scope
 
-The current 4.1.0rc2 candidate is the review target. There are no supported stable releases or backport commitments. Reproduce on a disposable, unprivileged Linux account using synthetic data if possible.
+NOXVANTE 1.0.0 is the current release for security reports. No backport commitment has been made. Reproduce on a disposable, unprivileged Linux account using synthetic data if possible.
 
 ## Reporting
 
-Before public release the maintainer should enable a private reporting channel and verify delivery. If the hosting repository offers private vulnerability reporting, use it. Otherwise contact the maintainer privately through an independently verified channel. Do not post live logs, captures, addresses, hostnames, credentials, key material, customer details or sensitive reproduction data in public issues. Include the version, affected command, impact, environment class and a minimal sanitized case.
+Use **Security → Advisories → Report a vulnerability** when available on the hosting repository. Otherwise contact the maintainer privately through an independently verified channel. Do not post live logs, captures, addresses, hostnames, credentials, key material, customer details or sensitive reproduction data in public issues. Include the version, affected command, impact, environment class and a minimal sanitized case.
 
 ## Packet decoder advisory · 29 December 2026
 

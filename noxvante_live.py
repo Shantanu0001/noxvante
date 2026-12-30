@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""NOXVANTE 4.1.0rc2 foreground DNS pilot for Kali Linux, Python 3.11+.
+"""NOXVANTE 1.0.0 foreground DNS pilot for Kali Linux, Python 3.11+.
 
-Run from the extracted NOXVANTE-4.1.0rc2 directory as an ordinary account.
+Run from the extracted NOXVANTE-1.0.0 directory as an ordinary account.
 Only observe authorized traffic. Trial and default monitor use UDP replies
 from port 53 to port 53053 on 'any'. --guest-dns widens the monitor to ALL
 visible UDP source-port 53 traffic, potentially including other users.
@@ -25,7 +25,7 @@ resolver aggregation and window boundaries affect coverage. No crash replay.
 Transient DNS data in pipes, memory and private /dev/shm scratch can be exposed
 by same-account access, swap, VM snapshots or abrupt termination. Protect the VM.
 Optional --save keeps up to 288 aggregate windows from the past 24 hours
-in ~/.noxvante-rc-live/windows.jsonl. Time is in Unix seconds. Partial marks
+in ~/.noxvante-live/windows.jsonl. Time is in Unix seconds. Partial marks
 startup/shutdown intervals. dropped=null means loss statistics unavailable.
 The pilot stops above 25,000 converted events or 12 MiB in a five-minute bucket.
 Exit codes: 0 completed, 1 error, 2 no usable data or bad CLI, 3 degraded.
@@ -53,7 +53,7 @@ import tempfile
 import time
 
 APP = Path("dist/noxvante.pyz").resolve()
-PIN = "93cb17bf7f3f4412149d51ec273529b2fc4ec28504e2f8d77dc1ba2c2fdaf3c9"
+PIN = "a02db06e5e9b24fb020c4670c69798ea05185cc6fd69dbb1ded5cd548d50b60b"
 PCAP_PIN = "6a967b5efbe47cce1f49974c0a9f436afbc0e0ad2ca9cd9ac0984c8ca38e702c"
 CAP, TSHARK = "/usr/bin/dumpcap", "/usr/bin/tshark"
 LAB = "udp src port 53 and dst port 53053"
@@ -119,7 +119,7 @@ def convert(line):
 
 
 def analyze(batch, env):
-    check_file(APP, 575060, PIN)
+    check_file(APP, 575054, PIN)
     cmd = [sys.executable, "-I", "-S", str(APP), "detect", "-", "--sensor", "eve3",
            "--summary-only"]
     run = sp.run(cmd, input=batch, stdout=sp.PIPE, stderr=sp.DEVNULL,
@@ -197,7 +197,7 @@ class History:
             meta = path.lstat()
             if (not stat.S_ISREG(meta.st_mode) or meta.st_uid != os.getuid()
                     or meta.st_nlink != 1 or meta.st_mode & 0o077 or meta.st_size > 262144):
-                raise Failure("Unsafe history file. Check ~/.noxvante-rc-live manually.")
+                raise Failure("Unsafe history file. Check ~/.noxvante-live manually.")
             if purge:
                 path.unlink()
                 return
@@ -373,6 +373,7 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                 allow_abbrev=False)
+    p.add_argument("--version", action="version", version="1.0.0")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--self-test", action="store_true", help="offline, uses the built-in synthetic fixture")
     mode.add_argument("--trial", action="store_true", help="45 seconds, lab port only")
@@ -388,7 +389,7 @@ def main():
         p.error("choose 1 to 1440 minutes")
     if os.geteuid() == 0:
         raise Failure("Use an ordinary account without sudo.")
-    root = Path.home()/".noxvante-rc-live"
+    root = Path.home()/".noxvante-live"
     if args.purge:
         history = History(root)
         try:
@@ -397,7 +398,7 @@ def main():
             os.close(history.fd)
         emit("purged")
         return 0
-    check_file(APP, 575060, PIN)
+    check_file(APP, 575054, PIN)
     if not os.access(TSHARK, os.X_OK):
         raise Failure("Missing /usr/bin/tshark.")
     with tempfile.TemporaryDirectory(prefix="noxvante-live-", dir="/dev/shm") as work:
