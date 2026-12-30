@@ -106,6 +106,23 @@ class TelemetryTests(unittest.TestCase):
             line = json.dumps({"ts":stamp,"id.orig_h":"2001:db8:0::1","query":"example.org"})
             self.assertEqual(event(line,PSL,300,150)[:2], (start,"2001:db8::1"))
 
+    def test_precise_zeek_boundaries(self):
+        for offset in (0, 37):
+            boundary = 1798329900 + offset
+            for stamp, expected in ((f"{boundary-1}.999999999", boundary-300),
+                                    (f"{boundary}.000000000", boundary),
+                                    (f"{boundary}.000000001", boundary)):
+                line = '{"ts":' + stamp + ',"id.orig_h":"192.0.2.1","query":"example.net"}'
+                self.assertEqual(event(line, PSL, 300, offset)[0], expected)
+        line = '{"ts":1e99999999999999999999999,"id.orig_h":"192.0.2.1","query":"example.org"}'
+        self.assertRaises(Invalid, event, line, PSL, 300, 0)
+
+    def test_numeric_response_names(self):
+        for name in ("0", "3", "003", "9999"):
+            self.assertRaises(Invalid, response, {"rcode_name": name})
+        self.assertEqual(response({"rcode_name":"RCODE2"}), "other")
+        self.assertEqual(response({"rcode_name":"NxDomain"}), "nx")
+
     def test_zero_denominator(self):
         self.assertIsNone(wilson(0,0))
         self.assertIsNone(Evaluation().metrics()["combined"]["recall"])

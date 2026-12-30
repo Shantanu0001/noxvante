@@ -24,6 +24,8 @@ test_bad_json (test_dga.TelemetryTests.test_bad_json) ... ok
 test_bad_response (test_dga.TelemetryTests.test_bad_response) ... ok
 test_documented_zeek_fields (test_dga.TelemetryTests.test_documented_zeek_fields) ... ok
 test_invalid_fields (test_dga.TelemetryTests.test_invalid_fields) ... ok
+test_numeric_response_names (test_dga.TelemetryTests.test_numeric_response_names) ... ok
+test_precise_zeek_boundaries (test_dga.TelemetryTests.test_precise_zeek_boundaries) ... ok
 test_response (test_dga.TelemetryTests.test_response) ... ok
 test_shift_and_boundary (test_dga.TelemetryTests.test_shift_and_boundary) ... ok
 test_unordered_batch_against_reference (test_dga.TelemetryTests.test_unordered_batch_against_reference) ... ok
@@ -73,6 +75,8 @@ test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_an
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
+test_monitor_identity (test_release.MonitorTests.test_monitor_identity) ... ok
+test_monitor_impossible_counts (test_release.MonitorTests.test_monitor_impossible_counts) ... ok
 test_unfinished (test_release.MonitorTests.test_unfinished) ... ok
 test_bad_cert_no_output (test_release.NewControls.test_bad_cert_no_output) ... ok
 test_client_leakage_blocked (test_release.NewControls.test_client_leakage_blocked) ... ok
@@ -86,19 +90,22 @@ test_insufficient_support (test_release.NewControls.test_insufficient_support) .
 test_legacy_watch_refused (test_release.NewControls.test_legacy_watch_refused) ... ok
 test_managed_disclosure_cannot_be_relaxed (test_release.NewControls.test_managed_disclosure_cannot_be_relaxed) ... ok
 test_misp (test_release.NewControls.test_misp) ... ok
+test_misp_source_ids (test_release.NewControls.test_misp_source_ids) ... ok
 test_old_config_refused (test_release.NewControls.test_old_config_refused) ... ok
 test_retention_dry_run_and_scope (test_release.NewControls.test_retention_dry_run_and_scope) ... ok
 test_siem_guard (test_release.NewControls.test_siem_guard) ... ok
+test_stix_source_ids (test_release.NewControls.test_stix_source_ids) ... ok
 test_temporal_matching (test_release.NewControls.test_temporal_matching) ... ok
 test_token_rejects_public_key_file (test_release.NewControls.test_token_rejects_public_key_file) ... ok
 test_token_stable_and_scoped (test_release.NewControls.test_token_stable_and_scoped) ... ok
+test_training_baseline_provenance (test_release.NewControls.test_training_baseline_provenance) ... ok
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 97 tests in 13.263s
+Ran 104 tests in 39.907s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -126,7 +133,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 4.533s
+Ran 23 tests in 9.371s
 
 OK
 Python 3.13.5
@@ -155,6 +162,8 @@ test_bad_json (test_dga.TelemetryTests.test_bad_json) ... ok
 test_bad_response (test_dga.TelemetryTests.test_bad_response) ... ok
 test_documented_zeek_fields (test_dga.TelemetryTests.test_documented_zeek_fields) ... ok
 test_invalid_fields (test_dga.TelemetryTests.test_invalid_fields) ... ok
+test_numeric_response_names (test_dga.TelemetryTests.test_numeric_response_names) ... ok
+test_precise_zeek_boundaries (test_dga.TelemetryTests.test_precise_zeek_boundaries) ... ok
 test_response (test_dga.TelemetryTests.test_response) ... ok
 test_shift_and_boundary (test_dga.TelemetryTests.test_shift_and_boundary) ... ok
 test_unordered_batch_against_reference (test_dga.TelemetryTests.test_unordered_batch_against_reference) ... ok
@@ -204,6 +213,8 @@ test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_an
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
+test_monitor_identity (test_release.MonitorTests.test_monitor_identity) ... ok
+test_monitor_impossible_counts (test_release.MonitorTests.test_monitor_impossible_counts) ... ok
 test_unfinished (test_release.MonitorTests.test_unfinished) ... ok
 test_bad_cert_no_output (test_release.NewControls.test_bad_cert_no_output) ... ok
 test_client_leakage_blocked (test_release.NewControls.test_client_leakage_blocked) ... ok
@@ -217,19 +228,22 @@ test_insufficient_support (test_release.NewControls.test_insufficient_support) .
 test_legacy_watch_refused (test_release.NewControls.test_legacy_watch_refused) ... ok
 test_managed_disclosure_cannot_be_relaxed (test_release.NewControls.test_managed_disclosure_cannot_be_relaxed) ... ok
 test_misp (test_release.NewControls.test_misp) ... ok
+test_misp_source_ids (test_release.NewControls.test_misp_source_ids) ... ok
 test_old_config_refused (test_release.NewControls.test_old_config_refused) ... ok
 test_retention_dry_run_and_scope (test_release.NewControls.test_retention_dry_run_and_scope) ... ok
 test_siem_guard (test_release.NewControls.test_siem_guard) ... ok
+test_stix_source_ids (test_release.NewControls.test_stix_source_ids) ... ok
 test_temporal_matching (test_release.NewControls.test_temporal_matching) ... ok
 test_token_rejects_public_key_file (test_release.NewControls.test_token_rejects_public_key_file) ... ok
 test_token_stable_and_scoped (test_release.NewControls.test_token_stable_and_scoped) ... ok
+test_training_baseline_provenance (test_release.NewControls.test_training_baseline_provenance) ... ok
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 97 tests in 12.538s
+Ran 104 tests in 38.008s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -257,6 +271,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 4.421s
+Ran 23 tests in 7.610s
 
 OK

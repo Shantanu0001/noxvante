@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Preserve decimal Zeek timestamps through window assignment and reject purely numeric response names.
+- Validate STIX and MISP source UUIDs and normalize their case before duplicate checks.
+- Keep baseline thresholds and source digests with the model's holdout results.
+- Reject mixed managed audit streams and impossible completion counts.
+
 ## 1.0.0 · 30 December 2026
 
 First NOXVANTE release for Linux. The release targets defensive DNS investigation and controlled evaluation.

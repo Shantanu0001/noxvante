@@ -3,15 +3,15 @@
   "sqlite": "3.46.1",
   "system": "Linux",
   "machine": "x86_64",
-  "app_sha256": "a02db06e5e9b24fb020c4670c69798ea05185cc6fd69dbb1ded5cd548d50b60b",
+  "app_sha256": "f722b4980cec5f9ef7798279cc7631d8ab906ccb8fb275fe3f282c5e6b503cc6",
   "output_sha256": "18f867d6d23413cdc303e4dd01214f9ee5b489f9e38b120f729235619cec5f3f",
   "seconds": [
-    17.10647462299994,
-    17.46488118299999,
-    17.089248930000167
+    42.791365045999996,
+    36.89727382500001,
+    35.08487596699999
   ],
-  "median_events_per_second": 61297.02484638022,
-  "max_child_rss_kib": 35904,
+  "median_events_per_second": 28418.793349700805,
+  "max_child_rss_kib": 35992,
   "identical_runs": 3,
   "summary": {
     "command": "detect",
