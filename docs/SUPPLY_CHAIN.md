@@ -43,6 +43,15 @@ A cancellation test during development caught a private temporary directory left
 | Public Suffix List | December 23, 2026 snapshot at fb7b2f6c14cfb03225337305b59adbc9a0fadc1e. The distributed bytes match the inherited lock. Test results compare site grouping against libpsl | Verify the upstream snapshot independently and review grouping changes before updating |
 | Host software | Python, SQLite, OpenSSL, TShark, Dumpcap, system libraries, kernel and optional Suricata are external. The SBOM covers the zipapp dependencies. The source archive includes both adapters | Check the actual host's installed versions, package integrity, updates and distribution security notices. No assessment of the operator's installed software is implied |
 | Local hygiene checks | Preflight checks source and nested Python archive content against selected patterns. The build checks the dependency lock. Source CI verifies file membership and test outputs | These checks are limited. Repeat independent secret, static analysis and dependency scans before publication |
+
+### Monitor the bundled Python dependency
+
+The offline build includes the reviewed copy of `idna`. [ci/requirements.txt](../ci/requirements.txt) exposes its exact version to GitHub's dependency graph. No pip installation is needed. Existing local scanners can continue to read [ci/inventory.txt](../ci/inventory.txt).
+
+After a reviewed dependency update, build the zipapp in a fresh checkout and run `python3 -I -S ci/inventory.py`. This regenerates both pins and the [CycloneDX SBOM](../dist/sbom.cdx.json). Run `python3 -I -S ci/inventory.py --check` to compare all three files with the build without rewriting them. The verification suite runs this check.
+
+A pull request that changes only the manifest leaves the bundled code unchanged. Review the upstream advisory and follow the input verification steps below before updating the vendored files. After merging, confirm that **Insights → Dependency graph** lists the expected PyPI package and version under `ci/requirements.txt`. Review suffix data and host packages separately.
+
 ### Reproduce input comparisons
 
 See ci/inputs.lock.json for upstream and distributed hashes. Given retained, verified copies of the **exact** upstream files, run `python3 -I -S ci/check_inputs.py /path/to/idna-3.22-py3-none-any.whl /path/to/public_suffix_list.dat`. The list at the live upstream URL will change. A later snapshot should fail this comparison. The checker reads local files and performs no installation or download. A new dependency approval must update the lock and its digest in build.py, affected policies, the executable, both adapter pins, inventory, examples, evidence, manifest and release signature. Train or re-evaluate any model against the new normalization settings.

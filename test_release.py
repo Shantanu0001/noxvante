@@ -285,6 +285,48 @@ class MonitorTests(unittest.TestCase):
 
 
 class ReleaseIdentity(unittest.TestCase):
+    def test_inventory_consistency(self):
+        from contextlib import chdir
+        from ci.inventory import main as inventory
+        from idna.package_data import __version__ as version
+
+        source = Path.cwd()
+        with tempfile.TemporaryDirectory() as folder, chdir(folder):
+            for name in ("ci/inputs.lock.json", "dist/noxvante.pyz"):
+                Path(name).parent.mkdir()
+                Path(name).write_bytes((source / name).read_bytes())
+            inventory([])
+            inventory(["--check"])
+            for name in ("ci/requirements.txt", "ci/inventory.txt", "dist/sbom.cdx.json"):
+                with self.subTest(inventory=name):
+                    path = Path(name)
+                    expected = (source / name).read_bytes()
+                    self.assertEqual(path.read_bytes(), expected)
+                    path.unlink()
+                    with self.assertRaisesRegex(SystemExit, "Missing or stale inventory"):
+                        inventory(["--check"])
+                    self.assertFalse(path.exists())
+                    path.write_bytes(expected + b" ")
+                    with self.assertRaisesRegex(SystemExit, "Missing or stale inventory"):
+                        inventory(["--check"])
+                    self.assertEqual(path.read_bytes(), expected + b" ")
+                    path.write_bytes(expected)
+
+            manifest = Path("ci/requirements.txt")
+            pins = [line for line in manifest.read_text().splitlines() if not line.startswith("#")]
+            self.assertEqual(pins, [f"idna=={version}"])
+            manifest.write_text(manifest.read_text().replace(pins[0], "idna==0.0"))
+            with self.assertRaisesRegex(SystemExit, "ci/requirements"):
+                inventory(["--check"])
+            inventory([])
+            inventory(["--check"])
+            lock = Path("ci/inputs.lock.json")
+            data = json.loads(lock.read_bytes())
+            data["wheel"]["name"] = "idna-0.0-py3-none-any.whl"
+            lock.write_text(json.dumps(data))
+            with self.assertRaisesRegex(SystemExit, "locked wheel"):
+                inventory(["--check"])
+
     def test_product_version(self):
         version = cli("--version").stdout.decode("ascii").strip()
         self.assertEqual(version, "1.0.1")
