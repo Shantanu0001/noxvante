@@ -15,6 +15,7 @@ else
   echo "Usage: sh ci/verify.sh [--source]" >&2
   exit 2
 fi
+"$py" -I -S ci/inventory.py --check
 "$py" -S -m unittest -v
 "$py" -S check_live.py
 "$py" -S replay.py

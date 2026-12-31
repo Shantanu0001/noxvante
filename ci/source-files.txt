@@ -17,6 +17,7 @@ ci/inventory.py
 ci/inventory.txt
 ci/preflight.py
 ci/repeat_batches.py
+ci/requirements.txt
 ci/scan.py
 ci/source-files.txt
 ci/suricata_check.py
