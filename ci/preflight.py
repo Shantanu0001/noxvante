@@ -85,7 +85,7 @@ def inspect(name, buf):
     path = PurePosixPath(name)
     require(not path.is_absolute() and ".." not in path.parts and "\\" not in name and
             (name in (".gitignore", ".gitattributes", ".github/workflows/verify.yml",
-                      ".github/pull_request_template.md") or
+                      ".github/dependabot.yml", ".github/pull_request_template.md") or
              all(not x.startswith(".") for x in path.parts)) and
             path.suffix.lower() not in blocked, "Unexpected filename or file class")
     if name in ("dist/noxvante.pyz", "SHA256SUMS.sig"):

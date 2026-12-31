@@ -51,6 +51,7 @@ __pycache__/
 *.out
 *.bak
 *.yml
+!/.github/dependabot.yml
 !/.github/workflows/verify.yml
 !dist/sbom.cdx.json
 .noxvante-*
