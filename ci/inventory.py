@@ -19,9 +19,9 @@ def inventories():
     app = Path("dist/noxvante.pyz")
     lock = json.loads(Path("ci/inputs.lock.json").read_bytes())
     with ZipFile(app) as z:
-        release = re.search(rb'^VERSION = "([0-9]+[.][0-9]+[.][0-9]+)"$', z.read("dga.py"), re.M)
+        release = re.search(rb'^VERSION = "([0-9]+[.][0-9]+[.][0-9]+(?:-dev)?)"$', z.read("dga.py"), re.M)
         if release is None:
-            raise SystemExit("Expected a numeric release version")
+            raise SystemExit("Expected a numeric version with optional -dev suffix")
         version = re.fullmatch(rb'__version__ = "([0-9]+(?:[.][0-9]+)+)"',
                                z.read("idna/package_data.py").strip())
         if version is None:

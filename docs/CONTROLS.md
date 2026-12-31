@@ -1,4 +1,4 @@
-# NOXVANTE 1.0.1 security and data controls
+# NOXVANTE 1.0.2-dev security and data controls
 
 ## Privacy and access
 
@@ -29,15 +29,45 @@ Decrypt only on the approved receiving host. Use OpenSSL CMS with -decrypt -bina
 
 ## Threat intelligence
 
-The offline converters take pre-reviewed subsets, never live feeds. Preserve original sharing and marking restrictions. Only import data explicitly authorized for this destination. The converter does not implement a complete marking, versioning or distribution-policy engine.
+The examples below use the **1.0.2-dev source build** and synthetic records. Use only reviewed data on approved systems. The published 1.0.1 converter can drop MISP distribution restrictions. Keep any previously converted lists and rules private until the data owner checks their original sources and destinations.
+
+### Approve an internal MISP watchlist
+
+The converter supports local detection inside one organisation. The event owner, creator, approved audience and requested audience must all identify that organisation by UUID. This is a deliberately narrow export profile. Obtain a reduced event and an independent approval from the authorised data owner. Never strip tags, change distribution values or remove unsupported fields just to pass validation.
+
+Run the fixture from a verified source checkout. Use the approval below only with its matching example.
+
+```sh
+(
+  set -eu
+  umask 077
+  out=$(mktemp -d "$HOME/noxvante-intel.XXXXXXXX")
+  python3 -I -S dist/noxvante.pyz convert examples/misp.json \
+    --source misp --owner lab --valid-from 2026-01-01T00:00:00Z \
+    --valid-until 2030-01-01T00:00:00Z \
+    --audience-org 1f08c406-dff7-4fb5-849b-b16315ff42cd \
+    --misp-approval examples/misp-approval.json --output "$out/lab-misp.tsv"
+  sha256sum "$out/lab-misp.tsv"
+  python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl \
+    --watch "$out/lab-misp.tsv" --summary-only
+)
+```
+
+Expect one exact watchlist match. For operational use, verify the [approval](../examples/misp-approval.json) through an authenticated channel and keep it read-only to the worker. An operator who controls both files can fabricate an approval. The CLI checks agreement and cannot authenticate a reviewer or recipient. The local owner label alone grants no authority.
+
+- The approval is a JSON object of at most 8 KiB with exactly the example keys. Use integer schema 1 and scope `internal-detection`. Bind the exact input SHA-256, lowercase audience UUID, owner and both UTC validity strings. Any input change requires a fresh review. The dates govern observation matching, including historical replay. Review current permission independently before each use.
+- Follow the [reduced event](../examples/misp.json) exactly. Use a single event with a UUID, UUID-only Org and Orgc objects, explicit distribution and a list of domain or hostname attributes. Each needs its own UUID, distribution, value, local SID and revision, and boolean `to_ids` set to true. Optional Tag and event Object lists must be empty. Optional deleted and attribute disable_correlation fields must be false. Unknown fields stop conversion.
+- The [MISP core format](https://www.misp-standard.org/rfc/misp-standard-core.html) defines the distribution codes. Use strings `"0"` through `"3"` for organisation, local community, connected communities and all communities respectively. The narrower parent or attribute restriction applies. An attribute may also inherit with `"5"`. Even a broad source remains limited to internal detection here. The offline worker rejects sharing groups (`"4"`), embedded group objects, missing distribution and any supplied sharing_group_id other than `"0"`. Group membership requires separate upstream review.
+- Require a fresh private output file. Retain its complete header and per-SID comments with the seven-column data. They record source and approval digests, event and audience IDs, and the declared and effective distribution codes. Keep the TSV digest with the protected original and approval. Reconcile revocations and changes before reuse. Do not publish examples derived from operational feeds.
+- The rules command rejects any watchlist containing a `misp:` source ID, including older converted lists. The detector reads the seven columns and ignores comments. It cannot enforce access controls on copied files, reports, downstream exports or rewritten source IDs. Restrict these to the same authorised audience and recheck all derived data on withdrawal.
+
+### STIX and shared watchlist checks
 
 ```sh
 python3 -I -S dist/noxvante.pyz convert examples/stix.json --source stix --owner lab --output lab-stix.tsv
-python3 -I -S dist/noxvante.pyz convert examples/misp.json --source misp --owner lab --valid-from 2026-01-01T00:00:00Z --valid-until 2030-01-01T00:00:00Z --output lab-misp.tsv
 ```
 
 - STIX accepts an indicator-only 2.1 bundle with a single exact domain-name equality per pattern. Each indicator must have valid_from and valid_until, and must not be revoked or explicitly marked. Resolve different versions, withdrawals and provenance upstream. Values use UTC timestamps ending in Z with whole-second precision.
-- MISP accepts an event with reviewed domain or hostname attributes, to_ids true, unique UUIDs and a locally assigned validity interval. Tagged or deleted content and nested MISP objects are outside the supported profile.
 - Both formats require a non-nil, hyphenated source UUID. STIX requires the indicator-- prefix. Conversion normalizes UUIDs to lowercase before checking duplicates.
 - Both formats require local integer x_noxvante_sid and x_noxvante_rev assignments. These are local extensions. Raw vendor exports may need review and transformation. Source files are limited to 8 MiB. A rejected entry stops the import. A successful conversion records the source digest. The operator approves the resulting TSV separately.
 - Each seven-column TSV row is valid from its first epoch second up to, but excluding, its end second. The full window must fit. An interval starting or ending partway through a window can miss that window. Expiry is evaluated at observation time for historical replay and at export time for rules. The downstream engine cannot withdraw a rendered rule on its own.

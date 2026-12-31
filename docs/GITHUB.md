@@ -1,4 +1,6 @@
-# Publishing NOXVANTE 1.0.1
+# Publishing NOXVANTE
+
+The source tree reports 1.0.2-dev. The publication details below describe the existing 1.0.1 release. Never reuse its tag, assets or digests for a development build.
 
 ## Release preparation
 

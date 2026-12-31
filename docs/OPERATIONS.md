@@ -26,7 +26,7 @@ After successful verification, run this from the asset directory. It assumes `un
 
 Continue only if the block succeeds and reports `1.0.1`. The subshell leaves you in the asset directory. Run `cd NOXVANTE-1.0.1` before the remaining commands.
 
-If you built from an independently trusted checkout, use the checkout root instead. A fresh ordinary clone or fresh extracted source avoids stale ignored executables. Version 1.0.1 checks an exact inventory and can reject linked worktrees with a `.git` file. Keep extra files outside the tree. Use the explicit `--source` option. The older no-argument verifier expects a different signature format.
+A verified checkout of the current development tree reports `1.0.2-dev`. Use its own rebuilt archive with the matching adapters and partition runner. Follow the [MISP migration instructions](CONTROLS.md) before importing indicators. A fresh ordinary clone or fresh extracted source avoids stale ignored executables. Version 1.0.1 checks an exact inventory and can reject linked worktrees with a `.git` file. Keep extra files outside the tree. Use the explicit `--source` option. The older no-argument verifier expects a different signature format.
 
 ## Sensor checks
 

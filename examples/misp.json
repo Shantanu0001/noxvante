@@ -1,2 +1,21 @@
-{"Event":{"Attribute":[{"type":"domain","value":"watch.example.net","to_ids":true,
- "uuid":"c879f85c-d4fc-4e22-8c94-620ef2ffc414","x_noxvante_sid":9200011,"x_noxvante_rev":1}]}}
+{
+  "Event": {
+    "uuid": "36e3ec16-8f02-4b43-a4c5-93b270619158",
+    "Org": {"uuid": "1f08c406-dff7-4fb5-849b-b16315ff42cd"},
+    "Orgc": {"uuid": "1f08c406-dff7-4fb5-849b-b16315ff42cd"},
+    "distribution": "0",
+    "sharing_group_id": "0",
+    "Attribute": [
+      {
+        "type": "domain",
+        "value": "watch.example.net",
+        "to_ids": true,
+        "uuid": "c879f85c-d4fc-4e22-8c94-620ef2ffc414",
+        "distribution": "5",
+        "sharing_group_id": "0",
+        "x_noxvante_sid": 9200011,
+        "x_noxvante_rev": 1
+      }
+    ]
+  }
+}

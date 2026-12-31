@@ -119,9 +119,11 @@ class NewControls(unittest.TestCase):
 
     def test_misp(self):
         cli("convert","examples/misp.json","--source","misp","--owner","soc",status=2)
-        p=cli("convert","examples/misp.json","--source","misp","--owner","soc",
-              "--valid-from","2026-01-01T00:00:00Z","--valid-until","2030-01-01T00:00:00Z")
-        self.assertIn(b"\tsoc\tmisp:",p.stdout)
+        # The former invocation must fail even with a validity period and destination.
+        cli("convert", "examples/misp.json", "--source", "misp", "--owner", "soc",
+            "--valid-from", "2026-01-01T00:00:00Z", "--valid-until", "2030-01-01T00:00:00Z",
+            "--output", self.out, status=2)
+        self.assertFalse(self.out.exists())
 
     def test_misp_source_ids(self):
         from intel import misp
@@ -329,21 +331,25 @@ class ReleaseIdentity(unittest.TestCase):
 
     def test_product_version(self):
         version = cli("--version").stdout.decode("ascii").strip()
-        self.assertEqual(version, "1.0.1")
+        self.assertEqual(version, "1.0.2-dev")
         for entry in ("dga.py", "noxvante_live.py", "noxvante_pcap.py"):
             result = subprocess.check_output([sys.executable, "-B", "-S", entry, "--version"],
                                              text=True, timeout=15)
             self.assertEqual(result.strip(), version)
+        published = "1.0.1"
         markers = {
-            "README.md": f"## Release {version}",
-            "SECURITY.md": f"NOXVANTE {version} ",
+            "README.md": f"## Release {published}",
+            "SECURITY.md": f"NOXVANTE {published} ",
             "docs/RELEASE.md": f"# NOXVANTE {version} ",
-            "docs/GITHUB.md": f"`v{version}`",
-            "docs/OPERATIONS.md": f"/opt/noxvante/releases/{version}.",
-            "docs/SUPPLY_CHAIN.md": f"NOXVANTE-{version}-source.zip",
+            "docs/GITHUB.md": f"`v{published}`",
+            "docs/OPERATIONS.md": f"/opt/noxvante/releases/{published}.",
+            "docs/SUPPLY_CHAIN.md": f"NOXVANTE-{published}-source.zip",
             "docs/COMPARISON.md": f"NOXVANTE {version}",
             "docs/CONTROLS.md": f"NOXVANTE {version}",
         }
+        for name in ("README.md", "SECURITY.md", "docs/GITHUB.md", "docs/OPERATIONS.md",
+                     "docs/SUPPLY_CHAIN.md"):
+            self.assertIn(version, Path(name).read_text(), name)
         for name, marker in markers.items():
             with self.subTest(document=name):
                 self.assertIn(marker, Path(name).read_text(encoding="utf8"))

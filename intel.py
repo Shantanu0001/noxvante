@@ -73,27 +73,74 @@ def stix(bundle):
                timestamp(item.get("valid_from")), timestamp(item.get("valid_until")),ident)
 
 
-def misp(bundle, start, end):
+def distribution(node, *, attribute=False):
+    # The reduced MISP profile uses canonical JSON strings. Group access needs live review.
+    code = node.get("distribution")
+    allowed = ("0", "1", "2", "3", "5") if attribute else ("0", "1", "2", "3")
+    if (code not in allowed or node.get("sharing_group_id", "0") != "0"
+            or node.get("Tag", []) != [] or node.get("deleted", False) is not False):
+        raise ValueError("unsupported_misp_distribution_or_marking")
+    return code
+
+
+def misp(bundle, start, end, *, handling=None):
     event = bundle.get("Event")
-    if not isinstance(event,dict) or not isinstance(event.get("Attribute"), list):
+    if set(bundle) != {"Event"} or not isinstance(event, dict) or not isinstance(event.get("Attribute"), list):
         raise ValueError("expected_misp_event")
-    if event.get("Tag") or event.get("Object") or event.get("deleted"):
+    common = {"uuid", "distribution", "sharing_group_id", "Tag", "deleted"}
+    if set(event) - common - {"Attribute", "Org", "Orgc", "Object"} or event.get("Object", []) != []:
         raise ValueError("restricted_misp_event")
+    parent = distribution(event)
+    for name in ("Org", "Orgc"):
+        org = event.get(name)
+        if not isinstance(org, dict) or set(org) != {"uuid"}:
+            raise ValueError("expected_misp_organisation")
+    audience = source_uuid(event["Org"]["uuid"])
+    if source_uuid(event["Orgc"]["uuid"]) != audience:
+        raise ValueError("unsupported_misp_ownership")
+    event_id = source_uuid(event.get("uuid"))
+    if handling is not None:
+        handling.update(event_uuid=event_id, audience=audience, parent=parent, attributes={})
+    fields = common | {"type", "value", "to_ids", "disable_correlation",
+                       "x_noxvante_sid", "x_noxvante_rev"}
     for item in event["Attribute"]:
-        if (not isinstance(item,dict) or item.get("type") not in ("domain","hostname")
-                or item.get("to_ids") is not True or item.get("deleted") or item.get("Tag")
-                or item.get("disable_correlation")):
+        if (not isinstance(item, dict) or set(item) - fields or item.get("type") not in ("domain", "hostname")
+                or item.get("to_ids") is not True or item.get("disable_correlation", False) is not False):
             raise ValueError("unsupported_misp_attribute")
-        yield (item.get("x_noxvante_sid"),item.get("x_noxvante_rev"),item.get("value"),
-               timestamp(start),timestamp(end),"misp:"+source_uuid(item.get("uuid")))
+        child = distribution(item, attribute=True)
+        ident = "misp:" + source_uuid(item.get("uuid"))
+        if handling is not None:
+            effective = parent if child == "5" else str(min(int(parent), int(child)))
+            handling["attributes"][ident] = (child, effective)
+        yield (item.get("x_noxvante_sid"), item.get("x_noxvante_rev"), item.get("value"),
+               timestamp(start), timestamp(end), ident)
+
+
+def approve_misp(args, digest, handling):
+    """Match a separately reviewed record. Authenticating its issuer is an operator duty."""
+    if not args.output or not args.misp_approval or args.misp_approval == "-" or not args.audience_org:
+        raise StopBatch("misp_approval_audience_and_output_required", 2)
+    raw = bounded_read(args.misp_approval, 8192)
+    approval = obj(raw.decode("utf8"))
+    expected = dict(schema=1, scope="internal-detection", source_sha256=digest,
+                    audience_org=handling["audience"], owner=args.owner,
+                    valid_from=args.valid_from, valid_until=args.valid_until)
+    if (type(approval.get("schema")) is not int or approval != expected
+            or source_uuid(args.audience_org) != handling["audience"]):
+        raise StopBatch("misp_approval_mismatch", 2)
+    return sha256(raw).hexdigest()
 
 
 def convert(db,args,psl,report):
     if args.source=="stix" and (args.valid_from or args.valid_until):
         raise StopBatch("stix_validity_override",2)
+    if args.source == "stix" and (args.misp_approval is not None or args.audience_org is not None):
+        raise StopBatch("unexpected_misp_options", 2)
+    handling = {}
     raw = bounded_read(args.file, 8*1024*1024)
     bundle = obj(raw.decode("utf-8-sig"))
-    source = stix(bundle) if args.source == "stix" else misp(bundle,args.valid_from,args.valid_until)
+    source = stix(bundle) if args.source == "stix" else misp(
+        bundle, args.valid_from, args.valid_until, handling=handling)
     found, names, ids, references = [],set(),set(),set()
     for sid,rev,host,start,end,ident in source:
         row = check_entry(sid,rev,host,start,end,args.owner,ident,psl)
@@ -106,7 +153,15 @@ def convert(db,args,psl,report):
     if not found:
         raise StopBatch("no_indicators", 2)
     report["input"] = dict(accepted=len(found), rejected=0, sha256=sha256(raw).hexdigest())
+    if handling:
+        approval = approve_misp(args, report["input"]["sha256"], handling)
     print("# sid\trev\thost\tfrom_epoch\tuntil_epoch\towner\tsource_id")
     print("# source_sha256="+report["input"]["sha256"])
+    if handling:
+        print(f"# misp_scope=internal-detection audience_org={handling['audience']} approval_sha256={approval}")
+        print(f"# event_uuid={handling['event_uuid']} event_distribution={handling['parent']}")
     for row in sorted(found):
+        if handling:
+            child, effective = handling["attributes"][row[-1]]
+            print(f"# misp_sid={row[0]} attribute_distribution={child} effective_distribution={effective}")
         print(*row, sep="\t")

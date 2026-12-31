@@ -39,6 +39,17 @@ test_extra_vendor_file (test_inputs.BuildChecks.test_extra_vendor_file) ... ok
 test_fresh_build (test_inputs.BuildChecks.test_fresh_build) ... ok
 test_linked_input (test_inputs.BuildChecks.test_linked_input) ... ok
 test_term_during_scratch_and_stage_creation (test_inputs.CancelDuringCreation.test_term_during_scratch_and_stage_creation) ... ok
+test_approval_binding (test_misp.MispPolicy.test_approval_binding) ... ok
+test_destination_and_approval_required (test_misp.MispPolicy.test_destination_and_approval_required) ... ok
+test_duplicate_identity (test_misp.MispPolicy.test_duplicate_identity) ... ok
+test_internal_roundtrip (test_misp.MispPolicy.test_internal_roundtrip) ... ok
+test_late_restriction_rejects_whole_event (test_misp.MispPolicy.test_late_restriction_rejects_whole_event) ... ok
+test_most_restrictive_parent_or_child (test_misp.MispPolicy.test_most_restrictive_parent_or_child) ... ok
+test_reject_implicit_or_unsupported_scope (test_misp.MispPolicy.test_reject_implicit_or_unsupported_scope) ... ok
+test_reject_misp_options_on_stix (test_misp.MispPolicy.test_reject_misp_options_on_stix) ... ok
+test_rules_export_blocked_even_without_headers (test_misp.MispPolicy.test_rules_export_blocked_even_without_headers) ... ok
+test_sharing_group_and_markings (test_misp.MispPolicy.test_sharing_group_and_markings) ... ok
+test_wrong_org_or_creator (test_misp.MispPolicy.test_wrong_org_or_creator) ... ok
 test_bad_input_rate (test_operations.BatchTests.test_bad_input_rate) ... ok
 test_bootstrap_client_grouping (test_operations.BatchTests.test_bootstrap_client_grouping) ... ok
 test_bootstrap_requires_truth (test_operations.BatchTests.test_bootstrap_requires_truth) ... ok
@@ -72,6 +83,17 @@ test_unqualified_report (test_operations.BatchTests.test_unqualified_report) ...
 test_watch_pin (test_operations.BatchTests.test_watch_pin) ... ok
 test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseTests.test_reject_unexpected_key_permissions_and_links) ... ok
 test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_answer_and_response_equivalence) ... ok
+test_build_integrity (test_partition.PartitionTests.test_build_integrity) ... ok
+test_check_even_unflagged_windows (test_partition.PartitionTests.test_check_even_unflagged_windows) ... ok
+test_closure_and_identity (test_partition.PartitionTests.test_closure_and_identity) ... ok
+test_concurrent_delivery (test_partition.PartitionTests.test_concurrent_delivery) ... ok
+test_eve_summary (test_partition.PartitionTests.test_eve_summary) ... ok
+test_invalid_contract (test_partition.PartitionTests.test_invalid_contract) ... ok
+test_offset_and_policy_switch (test_partition.PartitionTests.test_offset_and_policy_switch) ... ok
+test_orphan_reservation_blocks_retry (test_partition.PartitionTests.test_orphan_reservation_blocks_retry) ... ok
+test_refuse_unsafe_storage_and_input (test_partition.PartitionTests.test_refuse_unsafe_storage_and_input) ... ok
+test_reject_raw_policy (test_partition.PartitionTests.test_reject_raw_policy) ... ok
+test_split_delivery_and_retry (test_partition.PartitionTests.test_split_delivery_and_retry) ... ok
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
@@ -102,10 +124,11 @@ test_training_baseline_provenance (test_release.NewControls.test_training_baseli
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
+test_inventory_consistency (test_release.ReleaseIdentity.test_inventory_consistency) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 38.308s
+Ran 127 tests in 71.384s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -133,7 +156,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.756s
+Ran 23 tests in 7.650s
 
 OK
 Python 3.13.5
@@ -177,6 +200,17 @@ test_extra_vendor_file (test_inputs.BuildChecks.test_extra_vendor_file) ... ok
 test_fresh_build (test_inputs.BuildChecks.test_fresh_build) ... ok
 test_linked_input (test_inputs.BuildChecks.test_linked_input) ... ok
 test_term_during_scratch_and_stage_creation (test_inputs.CancelDuringCreation.test_term_during_scratch_and_stage_creation) ... ok
+test_approval_binding (test_misp.MispPolicy.test_approval_binding) ... ok
+test_destination_and_approval_required (test_misp.MispPolicy.test_destination_and_approval_required) ... ok
+test_duplicate_identity (test_misp.MispPolicy.test_duplicate_identity) ... ok
+test_internal_roundtrip (test_misp.MispPolicy.test_internal_roundtrip) ... ok
+test_late_restriction_rejects_whole_event (test_misp.MispPolicy.test_late_restriction_rejects_whole_event) ... ok
+test_most_restrictive_parent_or_child (test_misp.MispPolicy.test_most_restrictive_parent_or_child) ... ok
+test_reject_implicit_or_unsupported_scope (test_misp.MispPolicy.test_reject_implicit_or_unsupported_scope) ... ok
+test_reject_misp_options_on_stix (test_misp.MispPolicy.test_reject_misp_options_on_stix) ... ok
+test_rules_export_blocked_even_without_headers (test_misp.MispPolicy.test_rules_export_blocked_even_without_headers) ... ok
+test_sharing_group_and_markings (test_misp.MispPolicy.test_sharing_group_and_markings) ... ok
+test_wrong_org_or_creator (test_misp.MispPolicy.test_wrong_org_or_creator) ... ok
 test_bad_input_rate (test_operations.BatchTests.test_bad_input_rate) ... ok
 test_bootstrap_client_grouping (test_operations.BatchTests.test_bootstrap_client_grouping) ... ok
 test_bootstrap_requires_truth (test_operations.BatchTests.test_bootstrap_requires_truth) ... ok
@@ -210,6 +244,17 @@ test_unqualified_report (test_operations.BatchTests.test_unqualified_report) ...
 test_watch_pin (test_operations.BatchTests.test_watch_pin) ... ok
 test_reject_unexpected_key_permissions_and_links (test_operations.ReleaseTests.test_reject_unexpected_key_permissions_and_links) ... ok
 test_v3_answer_and_response_equivalence (test_operations.ReleaseTests.test_v3_answer_and_response_equivalence) ... ok
+test_build_integrity (test_partition.PartitionTests.test_build_integrity) ... ok
+test_check_even_unflagged_windows (test_partition.PartitionTests.test_check_even_unflagged_windows) ... ok
+test_closure_and_identity (test_partition.PartitionTests.test_closure_and_identity) ... ok
+test_concurrent_delivery (test_partition.PartitionTests.test_concurrent_delivery) ... ok
+test_eve_summary (test_partition.PartitionTests.test_eve_summary) ... ok
+test_invalid_contract (test_partition.PartitionTests.test_invalid_contract) ... ok
+test_offset_and_policy_switch (test_partition.PartitionTests.test_offset_and_policy_switch) ... ok
+test_orphan_reservation_blocks_retry (test_partition.PartitionTests.test_orphan_reservation_blocks_retry) ... ok
+test_refuse_unsafe_storage_and_input (test_partition.PartitionTests.test_refuse_unsafe_storage_and_input) ... ok
+test_reject_raw_policy (test_partition.PartitionTests.test_reject_raw_policy) ... ok
+test_split_delivery_and_retry (test_partition.PartitionTests.test_split_delivery_and_retry) ... ok
 test_budget (test_release.MonitorTests.test_budget) ... ok
 test_duplicated_job (test_release.MonitorTests.test_duplicated_job) ... ok
 test_healthy (test_release.MonitorTests.test_healthy) ... ok
@@ -240,10 +285,11 @@ test_training_baseline_provenance (test_release.NewControls.test_training_baseli
 test_training_shadow_and_holdout (test_release.NewControls.test_training_shadow_and_holdout) ... ok
 test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
+test_inventory_consistency (test_release.ReleaseIdentity.test_inventory_consistency) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
 
 ----------------------------------------------------------------------
-Ran 104 tests in 36.631s
+Ran 127 tests in 68.692s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -271,6 +317,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 6.698s
+Ran 23 tests in 7.642s
 
 OK

@@ -1,12 +1,12 @@
-# NOXVANTE 1.0.1 · 30 December 2026
+# NOXVANTE 1.0.2-dev · Unreleased source validation
 
 ## Scope
 
-This maintenance release improves timestamp handling, indicator validation, model provenance and audit reporting. The default detection thresholds and runtime dependencies are unchanged. Results below cover synthetic examples and regression checks. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
+The development build restricts MISP conversion to approved internal detection and blocks rule export from MISP rows. The [published 1.0.1 record](https://github.com/Shantanu0001/noxvante/blob/v1.0.1/docs/RELEASE.md) describes a different build. The default detection thresholds and runtime dependencies are unchanged. Results below cover synthetic examples and regression checks. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
 
 ## Reproduce
 
-For distribution assets verify the [detached signature and checksums](SUPPLY_CHAIN.md) first. Run these commands from a fresh source directory. The evaluation writes to a private directory outside the checkout.
+There are no signed distribution assets for this development build. Run these commands from a fresh source directory. The evaluation writes to a private directory outside the checkout.
 
 ```sh
 sh ci/verify.sh --source
@@ -19,10 +19,10 @@ The last command deliberately returns **7** with a completed below-criteria asse
 
 | Check | Observed on this build | Scope |
 | --- | --- | --- |
-| Unit and integration suite | 104 tests of the core and build process plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
+| Unit and integration suite | 127 core and integration tests plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
-| Load | Three identical output digests for 1,048,576 synthetic records per run. Approximately 26,751 events/s at the median | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
+| Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 30,456 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
 | Reliability exercise | 48 accepted and 12 deliberately rejected jobs, 26,000 events per job | The rejected cases exceeded missing-response limits. See [repeat results](../evidence/repeat.json) |
 | Labeled example | 2 true positives, 1 false positive, 4 true negatives, 1 false negative | [Evaluation](../evidence/research.json) uses a three-site threshold and synthetic watchlist. All five qualification criteria fail |
 
