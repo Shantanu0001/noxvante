@@ -8,7 +8,7 @@ Run `sh ci/verify.sh --source` from the root of a clean checkout. This builds th
 
 When adding a file, explicitly review its path and contents before adding the path to the sorted [source inventory](ci/source-files.txt). Review `.gitignore` for data exclusions. Avoid force-adding files. Use `git diff --cached --stat` and inspect the actual staged diff before each commit.
 
-The builder preserves an existing executable on mismatch. For core changes use a fresh checkout without a prior build. Review the new executable size and digest, update both adapters and rebuild the inventory with `python3 -I -S ci/inventory.py`. Refresh affected regression outputs, load and repeated-job evidence, then run the full checks. Document why results changed. Dependency updates require the additional steps in the [supply-chain notes](docs/SUPPLY_CHAIN.md).
+The builder preserves an existing executable on mismatch. For core changes use a fresh checkout without a prior build. Review the new executable size and digest, update both adapters and the partition runner and rebuild the inventory with `python3 -I -S ci/inventory.py`. Refresh affected regression outputs, load and repeated-job evidence, then run the full checks. Document why results changed. Dependency updates require the additional steps in the [supply-chain notes](docs/SUPPLY_CHAIN.md).
 
 ## Pull requests
 

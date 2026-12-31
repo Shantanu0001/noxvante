@@ -27,6 +27,7 @@ crosscheck.py
 deploy/eve.toml
 deploy/monitor.py
 deploy/noxvante@.service
+deploy/partition.py
 deploy/pilot.toml
 deploy/retention.py
 dga.py
@@ -83,4 +84,5 @@ telemetry.py
 test_dga.py
 test_inputs.py
 test_operations.py
+test_partition.py
 test_release.py
