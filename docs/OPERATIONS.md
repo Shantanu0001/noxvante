@@ -132,6 +132,55 @@ flowchart TD
 - Have the scheduler retain the sensor instance, partition boundaries, input digest, policy digest, build identity, attempt ID and accepted output revision. A retry gets a fresh output path. Mark replacement results explicitly and count each logical partition once. The bundled monitor counts executions, including successful retries.
 - Budget private storage for input, SQLite, journals, temporary sorts and staged reports. A database page limit covers only the main database. Use a local filesystem supporting hard links and directory fsync. Monitor disk space, inodes, memory, latency and missed schedules.
 
+### Optional single-window runner
+
+The [partition runner](../deploy/partition.py) is available in this source checkout after a verified build. The 1.0.1 release ZIP predates it. The existing CLI, service template and monitor continue to run independently. To use the check, have the scheduler invoke the runner instead of calling the detector directly.
+
+Use a trusted collector that can close one complete window per file. It must wait for late events, reconcile its input counters and declare the window complete only after resolving gaps. Supply the manifest separately through a protected channel. A digest computed by the receiver from an incomplete file cannot establish completeness. The runner cannot detect omissions already present in a trusted declaration, combine fragments, remove duplicate events within a file or detect a missing scheduled job.
+
+This example uses the supplied Zeek fixture. From the verified checkout root, run the following block once.
+
+```sh
+(
+  set -eu
+  umask 077
+  lab=$(mktemp -d "$HOME/noxvante-partition.XXXXXXXX")
+  mkdir -m 700 "$lab/store"
+  printf 'Private example directory %s\n' "$lab"
+  cat > "$lab/manifest.json" <<'JSON'
+{
+  "schema": 1,
+  "sensor_id": "lab01",
+  "sensor": "zeek",
+  "start": 1798329600,
+  "end": 1798329900,
+  "closed_through": 1798329900,
+  "complete": true,
+  "lines": 26,
+  "input_sha256": "b50a02c4629c6283b5dbd1555667ac402ae21316de95f70be3b57e5bceca2a21",
+  "config_sha256": "901a31346813b8721a0c3e7bd7e5fe366793f8fffa648eabb305dc8a2d4f28c3"
+}
+JSON
+  python3 -I -S deploy/partition.py examples/dns.jsonl \
+    --config deploy/pilot.toml --manifest "$lab/manifest.json" \
+    --sensor-id lab01 --store "$lab/store"
+)
+```
+
+Expect a single `partition_published` event with 26 accepted records, eight client windows and zero reviews. The private report contains review rows and a summary with a `partition` field. Keep the runner's events separate from the detector audit stream consumed by `monitor.py`.
+
+For each real delivery, require all fields in the example. Use a stable opaque sensor ID of 1–48 ASCII letters, digits or underscores. The scheduler supplies the expected ID independently. Bind the manifest to the exact policy and input bytes by SHA-256. Count physical lines including ignored and excluded records. Set `start` and `end` to aligned UTC Unix seconds, including the start and excluding the end. The collector's `closed_through` means all events earlier than this time are final. It must reach the interval end without exceeding the worker's clock.
+
+The runner supports redacted Zeek and EVE v3 pilot policies with the bundled suffix list and no watchlist, model or encryption recipient. It rejects malformed records even if a policy ordinarily tolerates some. Every accepted transaction or reply must fall inside the interval. EVE requests and non-DNS exclusions are counted separately and have no interval check. Empty or wholly excluded files fail. Allow space for a temporary report covering every client window, SQLite and the final report. Protect temporary storage and set a scheduler deadline.
+
+Keep one persistent, initially empty, worker-owned `0700` directory per sensor and policy on a trusted local filesystem with directory locking, hard links and fsync. Exclude other writers and protect parent directories. The first delivery binds `feed.json` to the sensor and policy. A new policy needs a planned cutover at a non-overlapping boundary. Using multiple stores for one feed defeats replay protection.
+
+- Count a partition once after exit 0 and a matching report. The run ID links the terminal event, reservation and summary. Retain the scheduler's independent record of expected intervals.
+- Exit 2 or 3 means check the input, closure declaration, policy and build. Correct the source and deliver the complete interval. Never mark a fragment complete to force acceptance.
+- Exit 6 means a reservation or report already exists. Compare the original and proposed digests. A renamed file or changed input for the same interval cannot replace an accepted report. For corrections, use a separately reviewed replay and record which result it supersedes.
+- The runner writes `partition_<start>.json` before publishing the report. A reservation alone does not establish success. After interruption or storage failure, stop the worker and reconcile the reservation, report and scheduler record before authorizing recovery. Check for private temporary directories left after a forced stop.
+- The retention helper can expire the report. Keep the feed identity and reservations for the entire replay horizon, subject to the approved retention policy. Archive or retire the store under operator control. Losing this state removes duplicate protection.
+
 ### Linux service pilot
 
 The bundled [service template](../deploy/noxvante@.service) runs one offline job. It has no timer or live capture process. The administrator installs it only after review on the target host.
