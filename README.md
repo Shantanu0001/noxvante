@@ -23,7 +23,7 @@ python3 -I -S dist/noxvante.pyz --version
 python3 -I -S dist/noxvante.pyz detect examples/dns.jsonl --summary-only
 ```
 
-Expect version `1.0.1`, **26 accepted events, eight client windows and zero reviews**. No client reached the default threshold in this sample.
+The published build reports `1.0.1`. The current source build reports `1.0.2-dev`. Expect **26 accepted events, eight client windows and zero reviews**. No client reached the default threshold in this sample.
 
 ### See a review
 
@@ -68,9 +68,11 @@ A burst can also come from broken software or a shared resolver. Check the clien
 | Zeek DNS JSON lines | `detect` with [the Zeek profile](deploy/pilot.toml) |
 | Suricata EVE v3 DNS replies | `detect` with [the EVE profile](deploy/eve.toml) |
 | Bare hostnames | `analyze` for descriptive domain statistics |
-| Approved indicators | `convert` for supported STIX or MISP subsets and `rules` for Suricata query rules |
+| Approved indicators | [STIX and internal MISP conversion](docs/CONTROLS.md). The development build excludes MISP rows from Suricata rule export |
 | A closed PCAP or PCAPNG | `noxvante_pcap.py` for aggregate review of eligible UDP and TCP replies |
 | An authorized Linux sensor | `noxvante_live.py` for a foreground UDP pilot with aggregate output |
+
+**MISP handling.** The published 1.0.1 converter can discard distribution restrictions. Keep restricted feeds out of that converter. The unreleased source build requires a separately approved internal audience and rejects sharing groups.
 
 **For ongoing monitoring**, start with closed, time-aligned files from an existing sensor. Splitting one client window across files can hide a burst. The packet adapters use the default behavior rule only. Check [decoder security](SECURITY.md) before using either adapter.
 
@@ -78,7 +80,7 @@ The [operator guide](docs/OPERATIONS.md) covers both sensor profiles, private ou
 
 ## Release 1.0.1
 
-This maintenance release improves timestamp precision, indicator validation, model provenance and managed audit checks. See the [changelog](CHANGELOG.md) and [validation results](docs/RELEASE.md).
+This maintenance release improves timestamp precision, indicator validation, model provenance and managed audit checks. See the [changelog](CHANGELOG.md) and [1.0.1 validation results](https://github.com/Shantanu0001/noxvante/blob/v1.0.1/docs/RELEASE.md).
 
 The release includes 104 core and integration tests and 23 simulated adapter tests. The bundled labels are synthetic. Detection accuracy on independently labeled network traffic remains unmeasured. The optional research model requires local training and leaves the review decision unchanged.
 

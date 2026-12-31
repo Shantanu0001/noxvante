@@ -52,6 +52,7 @@ evidence/windows.jsonl
 examples/dns.jsonl
 examples/eve.jsonl
 examples/hosts.txt
+examples/misp-approval.json
 examples/misp.json
 examples/replay.toml
 examples/stix.json
@@ -83,6 +84,7 @@ research.py
 telemetry.py
 test_dga.py
 test_inputs.py
+test_misp.py
 test_operations.py
 test_partition.py
 test_release.py

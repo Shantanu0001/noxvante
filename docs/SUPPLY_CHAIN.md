@@ -1,6 +1,8 @@
 # NOXVANTE supply-chain review
 
-**1.0.1 · 30 December 2026 · Linux**
+**Published distribution 1.0.1 · Linux**
+
+The checkout builds 1.0.2-dev with its own SBOM and executable pins. The following download verification procedure applies to the published assets only. Keep the two builds in separate clean directories.
 
 ## Decision and boundary
 

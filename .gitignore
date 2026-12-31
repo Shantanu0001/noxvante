@@ -26,6 +26,7 @@ __pycache__/
 !deploy/pilot.toml
 !examples/dns.jsonl
 !examples/eve.jsonl
+!examples/misp-approval.json
 !examples/misp.json
 !examples/replay.toml
 !examples/stix.json

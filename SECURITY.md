@@ -6,6 +6,10 @@ This release is for authorized evaluation. Keep manual review between a finding 
 
 NOXVANTE 1.0.1 is the current release for security reports. No backport commitment has been made. Reproduce on a disposable, unprivileged Linux account using synthetic data if possible.
 
+## MISP handling
+
+The 1.0.1 converter does not preserve distribution controls. Keep restricted events out of this path. Review the original restrictions, destinations and derived rules for any existing conversions. The unreleased 1.0.2-dev source requires an independently supplied approval for internal detection and rejects sharing groups. Protect the approval channel, watchlists and derived reports. See [indicator handling](docs/CONTROLS.md).
+
 ## Reporting
 
 Use **Security → Advisories → Report a vulnerability** when available on the hosting repository. Otherwise contact the maintainer privately through an independently verified channel. Do not post live logs, captures, addresses, hostnames, credentials, key material, customer details or sensitive reproduction data in public issues. Include the version, affected command, impact, environment class and a minimal sanitized case.

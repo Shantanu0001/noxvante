@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""NOXVANTE 1.0.1 foreground DNS pilot for Kali Linux, Python 3.11+.
+"""NOXVANTE 1.0.2-dev foreground DNS pilot for Kali Linux, Python 3.11+.
 
-Run from the extracted NOXVANTE-1.0.1 directory as an ordinary account.
+Run from the verified source checkout as an ordinary account.
 Only observe authorized traffic. Trial and default monitor use UDP replies
 from port 53 to port 53053 on 'any'. --guest-dns widens the monitor to ALL
 visible UDP source-port 53 traffic, potentially including other users.
@@ -53,7 +53,7 @@ import tempfile
 import time
 
 APP = Path("dist/noxvante.pyz").resolve()
-PIN = "8d740195ca1a562e89c776a2841f5040bb85543c992f1cb334909db9d2189097"
+PIN = "736b946220bbdbb11e5d52966ee69a7ab5533afac9db5cdea781ea8a94db10bb"
 PCAP_PIN = "6a967b5efbe47cce1f49974c0a9f436afbc0e0ad2ca9cd9ac0984c8ca38e702c"
 CAP, TSHARK = "/usr/bin/dumpcap", "/usr/bin/tshark"
 LAB = "udp src port 53 and dst port 53053"
@@ -119,7 +119,7 @@ def convert(line):
 
 
 def analyze(batch, env):
-    check_file(APP, 576414, PIN)
+    check_file(APP, 579912, PIN)
     cmd = [sys.executable, "-I", "-S", str(APP), "detect", "-", "--sensor", "eve3",
            "--summary-only"]
     run = sp.run(cmd, input=batch, stdout=sp.PIPE, stderr=sp.DEVNULL,
@@ -373,7 +373,7 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                 allow_abbrev=False)
-    p.add_argument("--version", action="version", version="1.0.1")
+    p.add_argument("--version", action="version", version="1.0.2-dev")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--self-test", action="store_true", help="offline, uses the built-in synthetic fixture")
     mode.add_argument("--trial", action="store_true", help="45 seconds, lab port only")
@@ -398,7 +398,7 @@ def main():
             os.close(history.fd)
         emit("purged")
         return 0
-    check_file(APP, 576414, PIN)
+    check_file(APP, 579912, PIN)
     if not os.access(TSHARK, os.X_OK):
         raise Failure("Missing /usr/bin/tshark.")
     with tempfile.TemporaryDirectory(prefix="noxvante-live-", dir="/dev/shm") as work:

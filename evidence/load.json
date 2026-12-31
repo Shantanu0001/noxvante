@@ -3,15 +3,15 @@
   "sqlite": "3.46.1",
   "system": "Linux",
   "machine": "x86_64",
-  "app_sha256": "8d740195ca1a562e89c776a2841f5040bb85543c992f1cb334909db9d2189097",
-  "output_sha256": "dc07563e750057c654ddd43da964a0c86cef55ad82453b64b1ec2b17d7ab9eb1",
+  "app_sha256": "736b946220bbdbb11e5d52966ee69a7ab5533afac9db5cdea781ea8a94db10bb",
+  "output_sha256": "300e8e554c63ee70dec9f67d68228c222fa0a82b48678866d12c7260e215a945",
   "seconds": [
-    39.53134854600012,
-    39.19830203499987,
-    32.16403451400015
+    35.25230075400009,
+    34.429330556000195,
+    31.723463850999906
   ],
-  "median_events_per_second": 26750.546466623335,
-  "max_child_rss_kib": 35988,
+  "median_events_per_second": 30455.892782883595,
+  "max_child_rss_kib": 35856,
   "identical_runs": 3,
   "summary": {
     "command": "detect",
@@ -76,7 +76,7 @@
     "sensor": "zeek",
     "suffix_rules": 10637,
     "unlisted_nx_site_windows": 0,
-    "version": "1.0.1",
+    "version": "1.0.2-dev",
     "watch": {
       "accepted": 1,
       "bytes": 119,

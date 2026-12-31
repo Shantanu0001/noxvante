@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "scope": "internal-detection",
+  "audience_org": "1f08c406-dff7-4fb5-849b-b16315ff42cd",
+  "source_sha256": "1d41a8f9ab7e813459ac3a792903bfa3695bf5ef64413d001964d08f107e6980",
+  "owner": "lab",
+  "valid_from": "2026-01-01T00:00:00Z",
+  "valid_until": "2030-01-01T00:00:00Z"
+}

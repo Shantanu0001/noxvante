@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2-dev · Unreleased
+
+- Require explicit event and attribute distribution and a matching internal audience approval for MISP conversion. Reject sharing groups and unsupported markings.
+- Preserve handling metadata in watchlists and refuse Suricata rule export for MISP rows, including older conversions. See the [migration instructions](docs/CONTROLS.md).
+- Add the optional closed-window runner, dependency inventory checks and weekly GitHub Actions update checks to the source checkout.
+
 ## 1.0.1 · 30 December 2026
 
 - Preserve decimal Zeek timestamps through window assignment and reject purely numeric response names.
@@ -9,7 +15,7 @@
 
 Use an integer `rcode` for numeric DNS responses. Supply non-nil, hyphenated UUIDs for imported source IDs. Keep each sensor and managed configuration in its own audit stream. Model scoring and default review thresholds are unchanged.
 
-Use the [release record](docs/RELEASE.md) for measured results, test boundaries and operational limits.
+Use the [1.0.1 release record](https://github.com/Shantanu0001/noxvante/blob/v1.0.1/docs/RELEASE.md) for measured results, test boundaries and operational limits.
 
 ## 1.0.0 · 30 December 2026
 

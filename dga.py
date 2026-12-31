@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NOXVANTE 1.0.1 — offline DNS review. Linux, Python 3.11+."""
+"""NOXVANTE 1.0.2-dev — offline DNS review. Linux, Python 3.11+."""
 import argparse
 import os
 import signal
@@ -27,7 +27,7 @@ import idna
 from domains import DEFAULT_LIST, Suffixes, Statistics, Invalid, canonical
 from telemetry import Evaluation, event, ingest, initialize, truth_key, windows
 
-VERSION = "1.0.1"
+VERSION = "1.0.2-dev"
 MAX_LINE = 65536
 
 
@@ -107,6 +107,8 @@ def manifest(db, path, psl, audit, policy=None):
 
 def rules(db, args, psl, report):
     manifest(db, args.file, psl, report["input"])
+    if db.execute("SELECT 1 FROM watch WHERE lower(source) LIKE 'misp:%' LIMIT 1").fetchone():
+        raise StopBatch("misp_rules_export_disabled", 2)
     now = int(time.time())
     if db.execute("SELECT 1 FROM watch WHERE since>? OR until<=? LIMIT 1",(now,now)).fetchone():
         raise StopBatch("inactive_rule_indicator",3)
@@ -239,6 +241,8 @@ def parser():
         if func == convert:
             p.add_argument("--source", choices=["stix","misp"], required=True)
             p.add_argument("--owner", required=True)
+            p.add_argument("--misp-approval", help="reviewed internal MISP approval JSON")
+            p.add_argument("--audience-org", help="approved MISP destination organisation UUID")
             p.add_argument("--valid-from", help="MISP only, UTC timestamp")
             p.add_argument("--valid-until", help="MISP only, UTC timestamp")
         if func in (detect, analyze):
