@@ -2,6 +2,8 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Compare Zeek transactions, Suricata EVE replies and TShark packet fields on the same synthetic DNS capture. Check that the managed Zeek profile withholds output for a query-only capture.
+
 - Add an optional offline Suricata replay and record synthetic DNS rule matches, EVE v3 reply counts and audit results. The standard tests run without Suricata.
 
 - Combine the DNS header and EDNS response fields in both packet adapters. Exclude malformed fields and count extended errors correctly when computing the NXDOMAIN fraction. Detection thresholds are unchanged.
