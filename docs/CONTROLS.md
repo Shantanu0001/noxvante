@@ -100,10 +100,23 @@ Training writes a numeric JSON artifact with holdout and baseline confusion coun
 
 ## Retention
 
-deploy/retention.py is an optional, separate tool. It defaults to preview. Give it an owner-only dedicated outbox and an approved integer retention interval in days. Only private regular files owned by the worker, with one link, names such as noxvante_batch001.jsonl or noxvante_batch001.cms and modification times older than the cutoff qualify. The default service preserves the partition ID in the filename, so choose IDs beginning with noxvante_ if using this helper.
+deploy/retention.py is an optional, separate tool. It defaults to preview. Give it an owner-only dedicated outbox and an approved integer retention interval in days. Only private regular files owned by the worker, with one link, names such as noxvante_batch001.jsonl or noxvante_batch001.cms and modification times older than the cutoff qualify. The development service requires the prefix `noxvante_` followed by 1 to 100 ASCII letters, digits or underscores. The service appends `.jsonl`. Use full option names. Abbreviated flags such as `--app` are rejected.
 
 ```sh
 python3 -I -S deploy/retention.py /var/lib/noxvante/outbox --days 30
 ```
+
+Check that `scanned` equals `eligible` plus `skipped`. Each skipped entry counts once under the first applicable `skip_reasons` key in this order.
+
+| Key | What to check |
+| --- | --- |
+| `name` | Unsupported basename or extension. Expect feed metadata and partition reservations here in a partition store. Preserve them. Review legacy reports independently. |
+| `non_regular` | Directories, symlinks or special files |
+| `links` | More than one hard link |
+| `owner` | File belongs to a different account |
+| `permissions` | Group or other permission bits are set |
+| `within_retention` | Modification time is at or after the cutoff |
+
+The summary omits filenames. A successful preview can include skipped entries. Compare counts with an independent inventory and investigate unexpected skips before any removal. The preview does not lock the directory or bind a later run to a fixed file list. Each run computes its own cutoff.
 
 Thirty days is an example. After retention approval and review of legal holds, --apply removes matching files irreversibly. Use an exclusive maintenance window, isolate held evidence, and ensure only trusted processes can write to the directory. The helper does not manage inputs, application logs, models, backups or SIEM copies. It was tested only on disposable fixtures.

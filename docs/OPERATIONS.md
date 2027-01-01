@@ -185,9 +185,11 @@ Keep one persistent, initially empty, worker-owned `0700` directory per sensor a
 
 The bundled [service template](../deploy/noxvante@.service) runs one offline job. It has no timer or live capture process. The administrator installs it only after review on the target host.
 
-1. Provision a locked account named `noxvante`. Place the approved release under /opt/noxvante/releases/1.0.1. Set `/opt/noxvante/current` to that release. Keep code and policy root-owned and read-only to the worker. Verify `/usr/bin/python3`, the executable digest and the required filesystem semantics.
+**Development template migration.** Use the template and `deploy/retention.py` from the same approved build. The 1.0.1 helper lacks the new instance check. Keep the published 1.0.1 unit paired with its own files. For a pilot of the development version, use a separate reviewed installation directory. Inventory scheduled IDs and old outbox names before switching. Correct future IDs in the scheduler and reconcile existing files separately under the retention policy. Restore the earlier unit, helper and scheduler settings together on rollback.
+
+1. Provision a locked account named `noxvante`. Place each approved build in its own directory. For the published release use /opt/noxvante/releases/1.0.1. Set `/opt/noxvante/current` to the approved directory. Keep code and policy root-owned and read-only to the worker. Verify `/usr/bin/python3`, the executable digest and the required filesystem semantics.
 2. Copy one reviewed policy to `/etc/noxvante/policy.toml`. The example uses the bundled suffix list and disabled watchlist. A custom list or suffix snapshot needs reviewed policy pins and matching absolute `--watch` or `--psl` paths in the invocation. Retest after each change.
-3. Provision `/var/lib/noxvante/inbox` read-only for the worker and `/var/lib/noxvante/outbox` owned by the worker with mode `0700`. Exclude untrusted writers. When using the retention helper, require the instance name to match `noxvante_[A-Za-z0-9_]{1,100}`. The template preserves the instance name in the report filename.
+3. Provision `/var/lib/noxvante/inbox` read-only for the worker and `/var/lib/noxvante/outbox` owned by the worker with mode `0700`. Exclude untrusted writers. The development template checks every instance ID against `noxvante_[A-Za-z0-9_]{1,100}` before starting the detector. Check the same ID before scheduling, for example with `python3 -I -S deploy/retention.py --check-instance=noxvante_zeek001`. This command validates the bare ID without opening an outbox. A rejected ID exits 2. Alert on service failures even when no detector audit appears.
 4. Verify the unit using `systemd-analyze verify deploy/noxvante@.service`. Have the platform owner install the approved template and reload the manager. In staging, copy the fixture for the selected profile under the inbox name below. Start only the matching instance.
 5. Confirm the journal shows a completed job and the outbox contains the expected report. Run a rejected fixture under a fresh ID and check for failure, absent output and operator notification. Rehearse recovery before enabling a schedule.
 
@@ -195,6 +197,8 @@ The bundled [service template](../deploy/noxvante@.service) runs one offline job
 | --- | --- | --- | --- | --- |
 | Zeek | `examples/dns.jsonl` | `noxvante_zeek001.jsonl` | `noxvante@noxvante_zeek001.service` | 8 / 0 |
 | EVE | `examples/eve.jsonl` | `noxvante_eve001.jsonl` | `noxvante@noxvante_eve001.service` | 1 / 0 |
+
+From a clean source export after building the executable, run `python3 -B -S -m unittest -v test_retention` to exercise both profiles locally. The Zeek example accepts 26 records and EVE accepts two. Each switched input and policy pair must exit 2 without publishing a report. On the pilot host repeat these checks through the installed unit, using fresh IDs. Confirm an invalid instance such as `canary001` fails before detection.
 
 The template uses a private network, limited writes, a 512 MiB memory limit, eight tasks and a 30-minute start timeout. Test these values against peak volume and control concurrency. Monitor missing jobs independently. A job that never runs emits no audit event.
 

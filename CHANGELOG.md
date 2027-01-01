@@ -2,6 +2,8 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Require retention-compatible IDs in the development service template. Update schedulers before switching templates. Check both sensor profiles with synthetic fixtures.
+- Report skipped outbox entries by reason. Use full option names for retention commands. Preview remains the default.
 - Require explicit event and attribute distribution and a matching internal audience approval for MISP conversion. Reject sharing groups and unsupported markings.
 - Preserve handling metadata in watchlists and refuse Suricata rule export for MISP rows, including older conversions. See the [migration instructions](docs/CONTROLS.md).
 - Add the optional closed-window runner, dependency inventory checks and weekly GitHub Actions update checks to the source checkout.

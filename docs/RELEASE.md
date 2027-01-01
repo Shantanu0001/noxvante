@@ -19,7 +19,7 @@ The last command deliberately returns **7** with a completed below-criteria asse
 
 | Check | Observed on this build | Scope |
 | --- | --- | --- |
-| Unit and integration suite | 127 core and integration tests plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
+| Unit and integration suite | 137 core and integration tests plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
 | Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 30,456 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
@@ -29,6 +29,8 @@ The last command deliberately returns **7** with a completed below-criteria asse
 The scripted example has three positives and five negatives. The policy requires at least 100 and 10,000 respectively, lower Wilson bounds of 0.80 for recall and precision and an upper bound of 0.001 for false-positive rate. The criteria are examples chosen for this exercise. No operational error rate follows. The synthetic audit stream in evidence/ecs-audit.jsonl is a monitor test input.
 
 The 23 adapter tests include partial-line streaming, input rejection, window boundaries, overload, lost counters, shutdown, retention, offline link refusal, pins and history controls. They use stand-ins for Dumpcap and TShark. Recheck real command compatibility before deployment.
+
+The service tests check template arguments and run the helper and detector directly on disposable inputs. They cover both sensor profiles, mismatches and retention. Validate the installed unit and scheduler separately on the target host.
 
 ## Packet validation
 
