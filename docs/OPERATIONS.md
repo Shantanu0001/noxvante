@@ -54,6 +54,16 @@ The packaged examples let you check the format, policy and output before handlin
 
 Expect 26 accepted transactions, one missing response, eight windows, zero reviews and exit 0. The example uses JSON lines. The usual tab-separated Zeek log needs a reviewed conversion or a JSON export. Check `ts`, `id.orig_h`, `query` and the response fields against the [input contract](METHODS.md).
 
+### Offline Suricata replay
+
+From a verified source tree with a freshly built executable, run the optional [replay](../ci/suricata_replay.py) as an ordinary user. Use an approved Linux lab with Suricata 8 at `/usr/bin/suricata`, `getcap`, `prlimit` and private temporary storage. Set `SURICATA_SHA256` to the independently reviewed digest of the installed binary. The [recorded run](../evidence/suricata.md) identifies one tested package.
+
+```sh
+python3 -I -S ci/suricata_replay.py --engine-sha256 "${SURICATA_SHA256:?set the reviewed engine digest}"
+```
+
+The replay creates a temporary configuration with local EVE output, loads only the generated rule and reads two fixed captures. It accepts no interface, external PCAP or system configuration. It leaves the service state alone. Expect two exact matches and no negative-control alerts in each replay. The paired sample should yield one watchlist review and zero reviews with the managed profile. The sample indicator expires at the start of 2030 UTC. Investigate any failure before promoting rules.
+
 ### Suricata EVE v3 replies
 
 ```sh

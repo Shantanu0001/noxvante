@@ -159,9 +159,17 @@ test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... 
 test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
 test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
+test_replay_duplicate_reply (test_suricata.ReplayTests.test_replay_duplicate_reply) ... ok
+test_replay_engine_failure (test_suricata.ReplayTests.test_replay_engine_failure) ... ok
+test_replay_fixture_identity (test_suricata.ReplayTests.test_replay_fixture_identity) ... ok
+test_replay_managed_ingestion (test_suricata.ReplayTests.test_replay_managed_ingestion) ... ok
+test_replay_negative_control (test_suricata.ReplayTests.test_replay_negative_control) ... ok
+test_replay_query_only (test_suricata.ReplayTests.test_replay_query_only) ... ok
+test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_metadata) ... ok
+test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 160 tests in 70.830s
+Ran 168 tests in 65.384s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -195,7 +203,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 7.784s
+Ran 29 tests in 8.023s
 
 OK
 Python 3.13.5
@@ -359,9 +367,17 @@ test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... 
 test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
 test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
+test_replay_duplicate_reply (test_suricata.ReplayTests.test_replay_duplicate_reply) ... ok
+test_replay_engine_failure (test_suricata.ReplayTests.test_replay_engine_failure) ... ok
+test_replay_fixture_identity (test_suricata.ReplayTests.test_replay_fixture_identity) ... ok
+test_replay_managed_ingestion (test_suricata.ReplayTests.test_replay_managed_ingestion) ... ok
+test_replay_negative_control (test_suricata.ReplayTests.test_replay_negative_control) ... ok
+test_replay_query_only (test_suricata.ReplayTests.test_replay_query_only) ... ok
+test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_metadata) ... ok
+test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 160 tests in 67.197s
+Ran 168 tests in 62.011s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -395,6 +411,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 8.408s
+Ran 29 tests in 8.295s
 
 OK

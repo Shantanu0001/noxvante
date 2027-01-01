@@ -22,6 +22,7 @@ ci/requirements.txt
 ci/scan.py
 ci/source-files.txt
 ci/suricata_check.py
+ci/suricata_replay.py
 ci/verify.sh
 crosscheck.py
 deploy/eve.toml
@@ -47,6 +48,7 @@ evidence/load.json
 evidence/psl.json
 evidence/repeat.json
 evidence/research.json
+evidence/suricata.md
 evidence/tests.txt
 evidence/windows.jsonl
 examples/dns.jsonl
@@ -91,3 +93,4 @@ test_operations.py
 test_partition.py
 test_release.py
 test_retention.py
+test_suricata.py
