@@ -14,7 +14,7 @@ import time
 import uuid
 
 APP = Path(__file__).resolve().parents[1] / "dist/noxvante.pyz"
-EXPECTED = "736b946220bbdbb11e5d52966ee69a7ab5533afac9db5cdea781ea8a94db10bb"
+EXPECTED = "4c09b2b456d39793ccad6d838e8524f637ba29b8a8692b85d5e052ba329c7698"
 
 
 class Refused(Exception):

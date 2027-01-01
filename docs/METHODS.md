@@ -15,6 +15,16 @@ Use UTF-8 lines up to 65,536 bytes including the terminator. Blank and # comment
 
 Feed unmodified sensor fields. Check the endpoint direction against a known client before relying on any EVE source. The parser treats dest_ip as the client. Do not use it for older EVE versions or normalized records that swap endpoints. Prefer DNS-only EVE files. Oversized records are rejected before JSON parsing. Verify packet and transaction loss independently. Never concatenate duplicate observations from two sensors. The CLI does not deduplicate repeated log rows. Missing names, reverse lookups, malformed objects and unsupported multi-question responses can affect measured coverage. Use DNS hostname extracts with documented filtering. Check the exclusion and rejection counters. --strict or --truth aborts on a rejected record.
 
+### DNS response and opcode checks
+
+For Zeek and eligible EVE replies, an omitted opcode defaults to zero. A supplied `opcode` (EVE `dns.opcode`) must be the JSON integer 0. Booleans, floats, strings and null count as `bad_opcode`. Nonzero integers count as `non_query_opcode`.
+
+Zeek accepts an integer `rcode` from 0 through 4095. A missing or null code leaves the text name to determine the result. An absent, null or dash `rcode_name` leaves the number to determine it. If both are unavailable, the response is missing. EVE requires response text in `dns.rcode`.
+
+Names are case-insensitive. The parser recognises the [IANA DNS RCODE names](https://www.iana.org/assignments/dns-parameters/dns-parameters.xhtml) for 0–11 and 16–23, including BADVERS and BADSIG for 16. For [Zeek compatibility](https://docs.zeek.org/en/current/scripts/base/protocols/dns/consts.zeek.html), it also accepts BADSIG paired with 3842 and unassigned-11 through unassigned-15 paired with their respective numbers. The form `RCODE<n>` accepts 0 through 4095 without leading zeros. For example, RCODE3 counts as NXDOMAIN and RCODE0 as NOERROR. Plain decimal strings are invalid.
+
+A number and a supported name must agree even when both represent errors other than NXDOMAIN. For example, 2 means SERVFAIL and conflicts with REFUSED. Unknown mnemonics count as `unsupported_rcode_name`. An invalid name format counts as `bad_rcode_name`. An invalid number counts as `bad_rcode`.
+
 ## Window definitions
 
 Start = floor((integer Unix seconds − offset) / seconds) × seconds + offset. Windows include start and exclude end. Group by client IP and start. Each accepted NXDOMAIN event increases the numerator. Every accepted reply including NOERROR, SERVFAIL and other codes increases the denominator. No replies yields null. NOERROR alone does not imply a returned address. The distinct-site count uses one label above the prevailing suffix, including PRIVATE rules. The implicit fallback contributes to the event ratio and stays outside the explicit-site threshold.

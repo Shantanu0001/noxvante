@@ -372,6 +372,8 @@ def main():
         status = 0 if result.get("qualification", {}).get("passed", True) else 7
         metrics = {k: result[k] for k in ("config_sha256", "windows", "reviews", "quality",
                                          "missing_responses", "sensor") if k in result}
+        if args.func == detect:
+            metrics["rcode_conflicts"] = result["input"]["rejection_reasons"].get("conflicting_rcode", 0)
         log("completed", status=status, accepted=result["input"]["accepted"],
             rejected=result["input"]["rejected"], input_sha256=result["input"]["sha256"], **metrics)
         return status
