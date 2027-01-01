@@ -2,6 +2,9 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Add build and effective policy digests, input lines, ignored rows and EVE exclusion counts to completed detection audits. The native report format stays unchanged.
+- Separate incompatible audit streams and flag repeated input bytes. Count their coverage once per monitoring period. Add optional scheduled start checks. See [monitor migration](docs/OPERATIONS.md).
+
 - Validate numeric DNS response codes against supported names and require integer query opcodes when present. Reject unknown mnemonics. Interpret RCODE0 and RCODE3 consistently with numeric responses.
 - Count conflicting response pairs in completed detection audit events. Rebuild the application and use matching adapters. See [sensor checks](docs/OPERATIONS.md).
 

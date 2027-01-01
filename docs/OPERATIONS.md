@@ -98,7 +98,7 @@ For a first authorized run, arrange one closed, time-aligned Zeek JSON file at `
 
 On failure, inspect the audit file in the printed directory. The detector and the monitor have separate exit codes. The monitor's 0.50 is an illustrative ceiling on the share of windows that require review. It is independent of the detector's 0.50 NXDOMAIN fraction inside one window.
 
-A successful native detection report contains one JSON object per reviewed window followed by a final `summary`. Check `input.accepted`, `input.rejected`, `input.excluded`, `missing_responses`, `fallback_events` and `windows` before interpreting `reviews`. The terminal audit does not include all exclusion counts. Compare the summary with the upstream collector. Keep the original input available under the applicable retention policy.
+A successful native detection report contains one JSON object per reviewed window followed by a final `summary`. Check `input.accepted`, `input.rejected`, `input.excluded`, `missing_responses`, `fallback_events` and `windows` before interpreting `reviews`. Older terminal audits omit exclusion counts. Development audit schema 2 includes them for completed detection runs. Compare the summary with the upstream collector. Keep the original input available under the applicable retention policy.
 
 ## Investigate a review
 
@@ -133,7 +133,7 @@ flowchart TD
 - Align files by event time to the policy window and offset. At the defaults, a partition could cover 12:00:00 UTC up to but excluding 12:05:00 UTC. Buffer late arrivals for an agreed period and record gaps. A partition may contain several whole windows. Never split one across two jobs.
 - A client with ten eligible failed sites can trigger one review in a complete file and zero in each of two five-site fragments. Every invocation builds a new temporary database. Adding the resulting review counts cannot recover the missing decision.
 - Deliver an immutable, closed regular file. The worker checks file identity and metadata during the read. It cannot establish collector completeness. A changing log is unsuitable for batch input.
-- Have the scheduler retain the sensor instance, partition boundaries, input digest, policy digest, build identity, attempt ID and accepted output revision. A retry gets a fresh output path. Mark replacement results explicitly and count each logical partition once. The bundled monitor counts executions, including successful retries.
+- Have the scheduler retain the sensor instance, partition boundaries, input digest, policy digest, build identity, attempt ID and accepted output revision. A retry gets a fresh output path. Mark replacement results explicitly and count each logical partition once. The development monitor counts every completion and flags repeated input bytes within a single period.
 - Budget private storage for input, SQLite, journals, temporary sorts and staged reports. A database page limit covers only the main database. Use a local filesystem supporting hard links and directory fsync. Monitor disk space, inodes, memory, latency and missed schedules.
 
 ### Optional single-window runner
@@ -208,9 +208,33 @@ The template uses a private network, limited writes, a 512 MiB memory limit, eig
 
 ### Forwarding and retention
 
-For ECS-style or Splunk HEC-style files, follow [controls and output layouts](CONTROLS.md). A separate authorized collector handles credentials, transport and retry management. A successful zero-review export can be empty. Keep the terminal audit with the export. Preserve native summary counters separately if you need full exclusion accounting.
+For ECS-style or Splunk HEC-style files, follow [controls and output layouts](CONTROLS.md). A separate authorized collector handles credentials, transport and retry management. A successful zero-review export can be empty. Keep the terminal audit with the export. Older builds require a separate native summary for exclusion accounting.
 
-Use one sensor, application build and effective policy per metrics stream. Version 1.0.1 checks sensor and managed configuration agreement. It can still pool different version labels or different unmanaged CLI settings. The monitoring utility accepts trusted JSON lines, not raw journal prefixes.
+### Monitor migration for 1.0.2-dev
+
+Rebuild in a fresh source export. Deploy the detector, monitor and matching live, PCAP and partition adapters together. Start a fresh audit file per sensor instance, application build and policy. Send only JSON lines from detect, without journal prefixes. Keep older files separate. For rollback restore the previous matching set and rotate the audit file again.
+
+Run this offline check from the development source directory after verification.
+
+```sh
+(
+  set -eu
+  umask 077
+  lab=$(mktemp -d "$HOME/noxvante-audit.XXXXXXXX")
+  python3 -I -S dist/noxvante.pyz detect examples/eve.jsonl --config deploy/eve.toml \
+    --layout ecs --output "$lab/reviews.ndjson" 2>"$lab/audit.jsonl"
+  python3 -I -S deploy/monitor.py --max-review-fraction 0.50 --require-current \
+    --expected-runs 1 < "$lab/audit.jsonl"
+)
+```
+
+Check the gauges with prefix `noxvante_batch_`. Expect four lines, two accepted replies, one excluded DNS request, one excluded non-DNS event and zero attention. A zero-byte reviews file is expected. Compare upstream volume independently. A reply stream cannot establish how many requests went unanswered.
+
+- Completed inputs must balance. Physical lines equal accepted plus rejected plus ignored plus excluded DNS requests plus excluded non-DNS events. RCODE conflicts form a subset of rejected rows. Failed jobs provide no completion totals.
+- The monitor counts each completed input digest once per invocation for lines, accepted, rejected, ignored, exclusions, conflicts, windows, reviews and missing responses. A repeated digest increments `repeated_inputs` and triggers attention. Conflicting counts or status for the same digest stop aggregation. Starts, completions, failures, qualification failures and elapsed time for completed attempts still count every run.
+- Equal bytes can represent separate deliveries. Reordered or partially overlapping data can have different digests. Reconcile repeats against the scheduler and closed partition receipts. The monitor keeps no history between invocations. Never treat its totals as proof of unique activity across partitions.
+- Set `--expected-runs` from an independent scheduler count for the period, including planned retries. The monitor reports `missing_starts` or `extra_starts` for a count mismatch. The `unfinished` gauge counts starts without a terminal event. A retry can mask a missing scheduled start when the counts balance. Verify individual partitions separately.
+- Investigate attention on empty coverage, mismatched start counts, incomplete or failed runs, repeated inputs, failed qualification or excessive review share. Budget memory for the run IDs and input digests retained during one period. See [monitor controls](CONTROLS.md) for legacy compatibility and digest scope.
 
 Preview [retention](CONTROLS.md) against the actual outbox and reconcile the eligible count with an independently reviewed list. Only suitable owner-only single-link files named with the required prefix and `.jsonl` or `.cms` qualify. The helper does not clean up source logs, backups, staging remnants, live history or SIEM copies.
 

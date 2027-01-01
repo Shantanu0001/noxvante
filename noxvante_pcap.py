@@ -21,7 +21,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 APP = Path("dist/noxvante.pyz")
-EXPECTED = "4c09b2b456d39793ccad6d838e8524f637ba29b8a8692b85d5e052ba329c7698"
+EXPECTED = "f2816012e36dc62b226f44c893457533cc49633bdc0a60b295d1fcc186dd0cc6"
 TSHARK = "/usr/bin/tshark"
 FILTER = ("(udp.srcport == 53 || tcp.srcport == 53) && dns.flags.response == 1 "
           "&& dns.flags.opcode == 0 && dns.flags.truncated == 0 "

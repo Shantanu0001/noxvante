@@ -86,6 +86,7 @@ test_dga.py
 test_dns_validation.py
 test_inputs.py
 test_misp.py
+test_monitor.py
 test_operations.py
 test_partition.py
 test_release.py

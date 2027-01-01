@@ -61,6 +61,18 @@ test_reject_misp_options_on_stix (test_misp.MispPolicy.test_reject_misp_options_
 test_rules_export_blocked_even_without_headers (test_misp.MispPolicy.test_rules_export_blocked_even_without_headers) ... ok
 test_sharing_group_and_markings (test_misp.MispPolicy.test_sharing_group_and_markings) ... ok
 test_wrong_org_or_creator (test_misp.MispPolicy.test_wrong_org_or_creator) ... ok
+test_build_identity (test_monitor.AuditMonitor.test_build_identity) ... ok
+test_coverage_validation (test_monitor.AuditMonitor.test_coverage_validation) ... ok
+test_exact_retry_accounting (test_monitor.AuditMonitor.test_exact_retry_accounting) ... ok
+test_explicit_defaults (test_monitor.AuditMonitor.test_explicit_defaults) ... ok
+test_legacy_isolation (test_monitor.AuditMonitor.test_legacy_isolation) ... ok
+test_managed_eve_exclusions (test_monitor.AuditMonitor.test_managed_eve_exclusions) ... ok
+test_missing_and_unfinished (test_monitor.AuditMonitor.test_missing_and_unfinished) ... ok
+test_monitor_cli (test_monitor.AuditMonitor.test_monitor_cli) ... ok
+test_rejected_and_ignored (test_monitor.AuditMonitor.test_rejected_and_ignored) ... ok
+test_required_completion_fields (test_monitor.AuditMonitor.test_required_completion_fields) ... ok
+test_unmanaged_policy_separation (test_monitor.AuditMonitor.test_unmanaged_policy_separation) ... ok
+test_version_and_build_separation (test_monitor.AuditMonitor.test_version_and_build_separation) ... ok
 test_bad_input_rate (test_operations.BatchTests.test_bad_input_rate) ... ok
 test_bootstrap_client_grouping (test_operations.BatchTests.test_bootstrap_client_grouping) ... ok
 test_bootstrap_requires_truth (test_operations.BatchTests.test_bootstrap_requires_truth) ... ok
@@ -149,7 +161,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 148 tests in 43.798s
+Ran 160 tests in 64.782s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -177,7 +189,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 5.630s
+Ran 23 tests in 6.992s
 
 OK
 Python 3.13.5
@@ -243,6 +255,18 @@ test_reject_misp_options_on_stix (test_misp.MispPolicy.test_reject_misp_options_
 test_rules_export_blocked_even_without_headers (test_misp.MispPolicy.test_rules_export_blocked_even_without_headers) ... ok
 test_sharing_group_and_markings (test_misp.MispPolicy.test_sharing_group_and_markings) ... ok
 test_wrong_org_or_creator (test_misp.MispPolicy.test_wrong_org_or_creator) ... ok
+test_build_identity (test_monitor.AuditMonitor.test_build_identity) ... ok
+test_coverage_validation (test_monitor.AuditMonitor.test_coverage_validation) ... ok
+test_exact_retry_accounting (test_monitor.AuditMonitor.test_exact_retry_accounting) ... ok
+test_explicit_defaults (test_monitor.AuditMonitor.test_explicit_defaults) ... ok
+test_legacy_isolation (test_monitor.AuditMonitor.test_legacy_isolation) ... ok
+test_managed_eve_exclusions (test_monitor.AuditMonitor.test_managed_eve_exclusions) ... ok
+test_missing_and_unfinished (test_monitor.AuditMonitor.test_missing_and_unfinished) ... ok
+test_monitor_cli (test_monitor.AuditMonitor.test_monitor_cli) ... ok
+test_rejected_and_ignored (test_monitor.AuditMonitor.test_rejected_and_ignored) ... ok
+test_required_completion_fields (test_monitor.AuditMonitor.test_required_completion_fields) ... ok
+test_unmanaged_policy_separation (test_monitor.AuditMonitor.test_unmanaged_policy_separation) ... ok
+test_version_and_build_separation (test_monitor.AuditMonitor.test_version_and_build_separation) ... ok
 test_bad_input_rate (test_operations.BatchTests.test_bad_input_rate) ... ok
 test_bootstrap_client_grouping (test_operations.BatchTests.test_bootstrap_client_grouping) ... ok
 test_bootstrap_requires_truth (test_operations.BatchTests.test_bootstrap_requires_truth) ... ok
@@ -331,7 +355,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 148 tests in 41.313s
+Ran 160 tests in 60.592s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -359,6 +383,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 5.575s
+Ran 23 tests in 7.197s
 
 OK
