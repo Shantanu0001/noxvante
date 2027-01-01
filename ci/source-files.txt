@@ -83,6 +83,7 @@ replay.py
 research.py
 telemetry.py
 test_dga.py
+test_dns_validation.py
 test_inputs.py
 test_misp.py
 test_operations.py

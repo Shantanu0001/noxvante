@@ -2,6 +2,9 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Validate numeric DNS response codes against supported names and require integer query opcodes when present. Reject unknown mnemonics. Interpret RCODE0 and RCODE3 consistently with numeric responses.
+- Count conflicting response pairs in completed detection audit events. Rebuild the application and use matching adapters. See [sensor checks](docs/OPERATIONS.md).
+
 - Require retention-compatible IDs in the development service template. Update schedulers before switching templates. Check both sensor profiles with synthetic fixtures.
 - Report skipped outbox entries by reason. Use full option names for retention commands. Preview remains the default.
 - Require explicit event and attribute distribution and a matching internal audience approval for MISP conversion. Reject sharing groups and unsupported markings.

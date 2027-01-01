@@ -53,7 +53,7 @@ import tempfile
 import time
 
 APP = Path("dist/noxvante.pyz").resolve()
-PIN = "736b946220bbdbb11e5d52966ee69a7ab5533afac9db5cdea781ea8a94db10bb"
+PIN = "4c09b2b456d39793ccad6d838e8524f637ba29b8a8692b85d5e052ba329c7698"
 PCAP_PIN = "6a967b5efbe47cce1f49974c0a9f436afbc0e0ad2ca9cd9ac0984c8ca38e702c"
 CAP, TSHARK = "/usr/bin/dumpcap", "/usr/bin/tshark"
 LAB = "udp src port 53 and dst port 53053"
@@ -119,7 +119,7 @@ def convert(line):
 
 
 def analyze(batch, env):
-    check_file(APP, 579912, PIN)
+    check_file(APP, 580808, PIN)
     cmd = [sys.executable, "-I", "-S", str(APP), "detect", "-", "--sensor", "eve3",
            "--summary-only"]
     run = sp.run(cmd, input=batch, stdout=sp.PIPE, stderr=sp.DEVNULL,
@@ -398,7 +398,7 @@ def main():
             os.close(history.fd)
         emit("purged")
         return 0
-    check_file(APP, 579912, PIN)
+    check_file(APP, 580808, PIN)
     if not os.access(TSHARK, os.X_OK):
         raise Failure("Missing /usr/bin/tshark.")
     with tempfile.TemporaryDirectory(prefix="noxvante-live-", dir="/dev/shm") as work:

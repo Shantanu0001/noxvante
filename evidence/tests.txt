@@ -31,6 +31,17 @@ test_shift_and_boundary (test_dga.TelemetryTests.test_shift_and_boundary) ... ok
 test_unordered_batch_against_reference (test_dga.TelemetryTests.test_unordered_batch_against_reference) ... ok
 test_wilson_reference (test_dga.TelemetryTests.test_wilson_reference) ... ok
 test_zero_denominator (test_dga.TelemetryTests.test_zero_denominator) ... ok
+test_absent_zeek_fields (test_dns_validation.DNSValidation.test_absent_zeek_fields) ... ok
+test_completed_audit_counts_conflicts (test_dns_validation.DNSValidation.test_completed_audit_counts_conflicts) ... ok
+test_eve_response_names (test_dns_validation.DNSValidation.test_eve_response_names) ... ok
+test_invalid_response_fields (test_dns_validation.DNSValidation.test_invalid_response_fields) ... ok
+test_labeled_no_report (test_dns_validation.DNSValidation.test_labeled_no_report) ... ok
+test_managed_rejection_limit (test_dns_validation.DNSValidation.test_managed_rejection_limit) ... ok
+test_numeric_extensions (test_dns_validation.DNSValidation.test_numeric_extensions) ... ok
+test_query_opcode_types (test_dns_validation.DNSValidation.test_query_opcode_types) ... ok
+test_response_matrix (test_dns_validation.DNSValidation.test_response_matrix) ... ok
+test_strict_no_report (test_dns_validation.DNSValidation.test_strict_no_report) ... ok
+test_zeek_aliases (test_dns_validation.DNSValidation.test_zeek_aliases) ... ok
 test_altered_dependency (test_inputs.BuildChecks.test_altered_dependency) ... ok
 test_altered_lock (test_inputs.BuildChecks.test_altered_lock) ... ok
 test_altered_suffixes (test_inputs.BuildChecks.test_altered_suffixes) ... ok
@@ -138,7 +149,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 137 tests in 70.081s
+Ran 148 tests in 43.798s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -166,7 +177,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 9.030s
+Ran 23 tests in 5.630s
 
 OK
 Python 3.13.5
@@ -202,6 +213,17 @@ test_shift_and_boundary (test_dga.TelemetryTests.test_shift_and_boundary) ... ok
 test_unordered_batch_against_reference (test_dga.TelemetryTests.test_unordered_batch_against_reference) ... ok
 test_wilson_reference (test_dga.TelemetryTests.test_wilson_reference) ... ok
 test_zero_denominator (test_dga.TelemetryTests.test_zero_denominator) ... ok
+test_absent_zeek_fields (test_dns_validation.DNSValidation.test_absent_zeek_fields) ... ok
+test_completed_audit_counts_conflicts (test_dns_validation.DNSValidation.test_completed_audit_counts_conflicts) ... ok
+test_eve_response_names (test_dns_validation.DNSValidation.test_eve_response_names) ... ok
+test_invalid_response_fields (test_dns_validation.DNSValidation.test_invalid_response_fields) ... ok
+test_labeled_no_report (test_dns_validation.DNSValidation.test_labeled_no_report) ... ok
+test_managed_rejection_limit (test_dns_validation.DNSValidation.test_managed_rejection_limit) ... ok
+test_numeric_extensions (test_dns_validation.DNSValidation.test_numeric_extensions) ... ok
+test_query_opcode_types (test_dns_validation.DNSValidation.test_query_opcode_types) ... ok
+test_response_matrix (test_dns_validation.DNSValidation.test_response_matrix) ... ok
+test_strict_no_report (test_dns_validation.DNSValidation.test_strict_no_report) ... ok
+test_zeek_aliases (test_dns_validation.DNSValidation.test_zeek_aliases) ... ok
 test_altered_dependency (test_inputs.BuildChecks.test_altered_dependency) ... ok
 test_altered_lock (test_inputs.BuildChecks.test_altered_lock) ... ok
 test_altered_suffixes (test_inputs.BuildChecks.test_altered_suffixes) ... ok
@@ -309,7 +331,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 137 tests in 65.982s
+Ran 148 tests in 41.313s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -337,6 +359,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.499s
+Ran 23 tests in 5.575s
 
 OK

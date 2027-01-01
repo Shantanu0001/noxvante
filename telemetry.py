@@ -42,26 +42,42 @@ def client(value):
     raise Invalid("invalid_client_ip")
 
 
+# DNS header and extended RCODE names. Zeek also labels 3842 as BADSIG.
+RCODES = {
+    "NOERROR": 0, "FORMERR": 1, "SERVFAIL": 2, "NXDOMAIN": 3, "NOTIMP": 4,
+    "REFUSED": 5, "YXDOMAIN": 6, "YXRRSET": 7, "NXRRSET": 8, "NOTAUTH": 9,
+    "NOTZONE": 10, "DSOTYPENI": 11, "BADVERS": 16, "BADSIG": 16, "BADKEY": 17,
+    "BADTIME": 18, "BADMODE": 19, "BADNAME": 20, "BADALG": 21, "BADTRUNC": 22,
+    "BADCOOKIE": 23,
+    **{f"UNASSIGNED-{n}": n for n in range(11, 16)},
+}
+
+
 def response(data):
     number, name = data.get("rcode"), data.get("rcode_name")
-    if name is None and number is None:
-        return "missing"
     if number is not None and (type(number) is not int or not 0 <= number <= 4095):
         raise Invalid("bad_rcode")
-    if name is not None:
-        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", name):
-            raise Invalid("bad_rcode_name")
-        if name.isdecimal():
+    if name is not None and name != "-":
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", name) or name.isdecimal():
             raise Invalid("bad_rcode_name")
         name = name.upper()
-        if name == "-":
-            return response({"rcode": number})
-        if number is not None and ((name == "NXDOMAIN") != (number == 3)
-                                  or (name == "NOERROR") != (number == 0)):
+        expected = RCODES.get(name)
+        if expected is None:
+            # Preserve numeric extensions and the packet adapters' RCODE<n> notation.
+            match = re.fullmatch(r"RCODE(0|[1-9][0-9]{0,3})", name)
+            if not match or int(match[1]) > 4095:
+                raise Invalid("unsupported_rcode_name")
+            expected = int(match[1])
+        if name == "BADSIG" and number == 3842:
+            expected = 3842
+        if number is not None and number != expected:
             raise Invalid("conflicting_rcode")
-    if name == "NXDOMAIN" or number == 3:
+        number = expected
+    if number is None:
+        return "missing"
+    if number == 3:
         return "nx"
-    if name == "NOERROR" or number == 0:
+    if number == 0:
         return "ok"
     return "other"
 
@@ -109,7 +125,10 @@ def event(line, psl, seconds, offset, sensor="zeek"):
     data = obj(line, parse_float=Decimal if sensor == "zeek" else float)
     if sensor == "eve3":
         data = eve_response(data)
-    if data.get("opcode", 0) != 0:
+    opcode = data.get("opcode", 0)
+    if type(opcode) is not int:
+        raise Invalid("bad_opcode")
+    if opcode != 0:
         raise Invalid("non_query_opcode")
     ts = data.get("ts")
     if type(ts) not in (int, float, Decimal) or not 0 <= ts < 253402300800:

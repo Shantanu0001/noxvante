@@ -19,10 +19,10 @@ The last command deliberately returns **7** with a completed below-criteria asse
 
 | Check | Observed on this build | Scope |
 | --- | --- | --- |
-| Unit and integration suite | 137 core and integration tests plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
+| Unit and integration suite | 148 core and integration tests plus 23 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
-| Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 30,456 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
+| Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 44,032 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
 | Reliability exercise | 48 accepted and 12 deliberately rejected jobs, 26,000 events per job | The rejected cases exceeded missing-response limits. See [repeat results](../evidence/repeat.json) |
 | Labeled example | 2 true positives, 1 false positive, 4 true negatives, 1 false negative | [Evaluation](../evidence/research.json) uses a three-site threshold and synthetic watchlist. All five qualification criteria fail |
 

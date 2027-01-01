@@ -30,6 +30,10 @@ A verified checkout of the current development tree reports `1.0.2-dev`. Use its
 
 ## Sensor checks
 
+When upgrading from 1.0.1 or an earlier development snapshot, rebuild the executable in a clean export and use the matching live, PCAP and partition adapters. Their integrity pins changed. Replay representative sensor samples in a private directory before switching. Check for unexpected names, conflicting response fields and non-integer opcodes. Compare accepted counts and NXDOMAIN totals, especially when a sensor sends RCODE3 or RCODE0. Keep the original data and confirm any translation with the sensor owner.
+
+In a completed native summary, inspect `input.rejection_reasons`. The `rcode_conflicts` field on completed detection audit events counts only `conflicting_rcode` rows. Use the summary to distinguish unsupported names and invalid opcodes. Failed runs may have no summary or conflict count. Keep raw DNS records out of shared troubleshooting logs.
+
 The packaged examples let you check the format, policy and output before handling operational data. Each block runs independently from the verified source root and creates a new private results directory. Use a protected home directory for these exercises.
 
 ### Zeek transactions
