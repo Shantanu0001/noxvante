@@ -2,6 +2,8 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Add an optional offline Suricata replay and record synthetic DNS rule matches, EVE v3 reply counts and audit results. The standard tests run without Suricata.
+
 - Combine the DNS header and EDNS response fields in both packet adapters. Exclude malformed fields and count extended errors correctly when computing the NXDOMAIN fraction. Detection thresholds are unchanged.
 
 - Add build and effective policy digests, input lines, ignored rows and EVE exclusion counts to completed detection audits. The native report format stays unchanged.

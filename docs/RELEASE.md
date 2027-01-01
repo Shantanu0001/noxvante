@@ -19,7 +19,7 @@ The last command deliberately returns **7** with a completed below-criteria asse
 
 | Check | Observed on this build | Scope |
 | --- | --- | --- |
-| Unit and integration suite | 160 core and integration tests plus 29 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
+| Unit and integration suite | 168 core and integration tests plus 29 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
 | Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 34,131 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
@@ -36,6 +36,8 @@ The service tests check template arguments and run the helper and detector direc
 
 ## Packet validation
 
+A separate [Suricata 8.0.9 replay](../evidence/suricata.md) checked two exact matches, two negative controls, EVE v3 reply ingestion and audit reconciliation on synthetic inputs. The hosted checks exercise the replay assertions without starting Suricata.
+
 The automated tests use simulated capture programs and synthetic data. The real TShark and Dumpcap trial must be repeated for this build on a patched host. See [SECURITY.md](../SECURITY.md) for the Wireshark advisory. No live decoder benchmark or production deployment is claimed.
 
 ## Before a public tag
@@ -48,7 +50,7 @@ The automated tests use simulated capture programs and synthetic data. The real 
 
 ## Before operational use
 
-- Run the [Suricata offline test](../ci/suricata_check.py) against a lab configuration with local EVE alerts and all external outputs disabled. Verify exact matches, rule expiry handling, SID allocation and overhead. The optional test never transmits the synthetic queries.
+- Run the [offline Suricata replay](OPERATIONS.md) with the target engine and record the results. Verify exact matches, rule expiry handling, SID allocation and overhead. The optional test never transmits the synthetic queries.
 - Verify the one-shot systemd unit and rollback on the intended host. No service was installed. Exercise SIEM parsing, deduplication and alert routing separately.
 - Collect lawful, representative sensor data with independent case outcomes for positive and negative client windows. Include quiet periods and known benign failure bursts. Score a later, client-separated holdout. Report support, confidence intervals, missed cases, false reviews per day and labor cost.
 - Test crashes, full storage, restart behavior, permissions, patch drift and collection gaps over a sustained pilot. Record ownership and an approved rollback decision. Reassess after changes.
