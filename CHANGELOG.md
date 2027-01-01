@@ -2,6 +2,8 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Combine the DNS header and EDNS response fields in both packet adapters. Exclude malformed fields and count extended errors correctly when computing the NXDOMAIN fraction. Detection thresholds are unchanged.
+
 - Add build and effective policy digests, input lines, ignored rows and EVE exclusion counts to completed detection audits. The native report format stays unchanged.
 - Separate incompatible audit streams and flag repeated input bytes. Count their coverage once per monitoring period. Add optional scheduled start checks. See [monitor migration](docs/OPERATIONS.md).
 

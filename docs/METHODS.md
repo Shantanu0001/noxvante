@@ -17,6 +17,10 @@ Feed unmodified sensor fields. Check the endpoint direction against a known clie
 
 ### DNS response and opcode checks
 
+Both packet adapters combine the [TShark fields](https://www.wireshark.org/docs/dfref/d/dns.html) using [RFC 6891 section 6.1.3](https://www.rfc-editor.org/rfc/rfc6891.html#section-6.1.3). The full code is 16 times the upper octet (`dns.resp.ext_rcode`) plus the four header bits (`dns.flags.rcode`). An empty extension field contributes zero. A missing column, repeated values, malformed numbers or out-of-range values cause the adapter to skip the row.
+
+Only full codes 0 and 3 count as NOERROR and NXDOMAIN. For example, header 3 with extension 1 yields RCODE19. It counts in the answered denominator and contributes nothing to the NXDOMAIN numerator.
+
 For Zeek and eligible EVE replies, an omitted opcode defaults to zero. A supplied `opcode` (EVE `dns.opcode`) must be the JSON integer 0. Booleans, floats, strings and null count as `bad_opcode`. Nonzero integers count as `non_query_opcode`.
 
 Zeek accepts an integer `rcode` from 0 through 4095. A missing or null code leaves the text name to determine the result. An absent, null or dash `rcode_name` leaves the number to determine it. If both are unavailable, the response is missing. EVE requires response text in `dns.rcode`.

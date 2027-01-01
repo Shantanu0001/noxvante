@@ -25,7 +25,7 @@ def read_rows():
             parts=[]; pos=54
             while pkt[pos]:
                 size=pkt[pos]; parts.append(pkt[pos+1:pos+1+size].decode());pos+=size+1
-            rows.append(f"{sec}.000000000\t{ipaddress.ip_address(pkt[30:34])}\t\t{'.'.join(parts)}\t{pkt[45]&15}".encode())
+            rows.append(f"{sec}.000000000\t{ipaddress.ip_address(pkt[30:34])}\t\t{'.'.join(parts)}\t\t{pkt[45]&15}".encode())
     return rows
 
 rows = read_rows()
@@ -72,6 +72,61 @@ for data in sys.stdin.buffer:
         for row in bad:
             with self.assertRaises(ValueError):
                 m.convert(row)
+    def test_edns_fields(self):
+        fields = ("frame.time_epoch", "ip.dst", "ipv6.dst", "dns.qry.name",
+                  "dns.resp.ext_rcode", "dns.flags.rcode")
+        self.assertEqual(m.FIELDS, fields)
+        self.assertEqual(offline.FIELDS, fields)
+        cmd = m.decoder()
+        self.assertEqual(tuple(cmd[i+1] for i, v in enumerate(cmd) if v == "-e"), fields)
+
+    def test_edns_all_codes(self):
+        prefix = rows[0].rsplit(b"\t", 2)[0].decode()
+        for full in range(4096):
+            high, low = divmod(full, 16)
+            row = f"{prefix}\t{high}\t{low}"
+            expected = {0:"NOERROR", 3:"NXDOMAIN"}.get(full, f"RCODE{full}")
+            self.assertEqual(offline.convert(row+"\n")["dns"]["rcode"], expected)
+            self.assertEqual(json.loads(m.convert(row.encode())[1])["dns"]["rcode"], expected)
+
+    def test_edns_empty_zero_and_hex(self):
+        for decode in (m.response_code, offline.response_code):
+            for high in ("", "0", "0x00"):
+                self.assertEqual(decode(high, "0x0003"), 3)
+            self.assertEqual(decode("0x01", "0"), 16)
+            self.assertEqual(decode("0Xff", "0xF"), 4095)
+
+    def test_edns_invalid_fields(self):
+        prefix = rows[0].rsplit(b"\t", 2)[0].decode()
+        for tail in ("3", "1\t", "1\t3\t4", "1,1\t3", "\t3,3", "256\t0", "0x100\t0",
+                     "0\t16", "\t0x10", "-1\t0", "1\t-1", " 1\t3", "+1\t0",
+                     "0_1\t3", "x\t0", "0\t0x", "0x\t3", "1\t 0"):
+            line = prefix + "\t" + tail
+            with self.subTest(tail=tail):
+                with self.assertRaises(ValueError):
+                    m.convert(line.encode())
+                with self.assertRaises(ValueError):
+                    offline.convert(line)
+
+    def test_edns_skip_accounting(self):
+        bad = rows[0].rsplit(b"\t", 2)[0] + b"\t1,1\t3"
+        sec = 1798329600
+        batch = m.Batches(self.env, "lab", None, sec)
+        batch.add(bad, sec)
+        self.assertEqual(batch.counts()["skipped"], 1)
+        result = offline.analyze([bad.decode(), rows[1].decode()], self.env)
+        self.assertEqual((result["skipped_ambiguous_or_invalid"], result["accepted"]), (1, 1))
+
+    def test_edns_threshold(self):
+        # An extended code of 19 has low bits 3 but must not produce a tenth NXDOMAIN.
+        changed = [rows[0].rsplit(b"\t", 2)[0] + b"\t1\t3"] + rows[1:]
+        for case, expected in ((rows, 1), (changed, 0)):
+            pc = offline.analyze([row.decode() for row in case], self.env)
+            stream = m.analyze(b"".join(m.convert(row)[1] for row in case), self.env)
+            for result in (pc, stream):
+                self.assertEqual((result["accepted"], result["rejected"], result["windows"],
+                                  result["reviews"]), (20, 0, 1, expected))
+
     def test_ipv6(self):
         r=rows[0].replace(b'192.0.2.1\t',b'\t2001:db8::1')
         self.assertEqual(json.loads(m.convert(r)[1])['dest_ip'],'2001:db8::1')
@@ -163,8 +218,16 @@ for data in sys.stdin.buffer:
         h=self.hist()
         h.path.symlink_to(m.APP)
         with self.assertRaises(m.Failure): h.update(purge=True)
+    def fixture_decoder(self):
+        self.exec(self.decoder, f"""import hashlib
+fields = tuple(sys.argv[i+1] for i,v in enumerate(sys.argv) if v == '-e')
+assert fields == {m.FIELDS!r}
+assert hashlib.sha256(sys.stdin.buffer.read()).hexdigest() == {m.PCAP_PIN!r}
+for line in {rows!r}:
+    print(line.decode())
+""")
     def test_self(self):
-        self.exec(self.decoder, f"import hashlib\nassert hashlib.sha256(sys.stdin.buffer.read()).hexdigest() == {m.PCAP_PIN!r}\nfor line in {rows!r}: print(line.decode())")
+        self.fixture_decoder()
         m.self_test(self.env)
         self.assertIn('self_test_pass',self.log.getvalue())
     def test_history_custom_field(self):
@@ -180,7 +243,7 @@ for data in sys.stdin.buffer:
     def test_offline_capture(self):
         source=self.root/"synthetic.pcap"
         source.write_bytes(m.threshold_fixture())
-        self.exec(self.decoder, f"import hashlib\nassert hashlib.sha256(sys.stdin.buffer.read()).hexdigest() == {m.PCAP_PIN!r}\nfor line in {rows!r}: print(line.decode())")
+        self.fixture_decoder()
         with patch.object(offline,"TSHARK",str(self.decoder)):
             result=offline.read_capture(source)
         self.assertEqual((result["accepted"],result["reviews"]), (20,1))
