@@ -126,9 +126,19 @@ test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
 test_inventory_consistency (test_release.ReleaseIdentity.test_inventory_consistency) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
+test_apply_scope_and_reconciliation (test_retention.ServiceRetention.test_apply_scope_and_reconciliation) ... ok
+test_guard_cannot_apply (test_retention.ServiceRetention.test_guard_cannot_apply) ... ok
+test_instance_matches_report (test_retention.ServiceRetention.test_instance_matches_report) ... ok
+test_owner_and_private_outbox (test_retention.ServiceRetention.test_owner_and_private_outbox) ... ok
+test_preview_reconciles_names (test_retention.ServiceRetention.test_preview_reconciles_names) ... ok
+test_retention_bounds (test_retention.ServiceRetention.test_retention_bounds) ... ok
+test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... ok
+test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
+test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
+test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 127 tests in 71.384s
+Ran 137 tests in 70.081s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -156,7 +166,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.650s
+Ran 23 tests in 9.030s
 
 OK
 Python 3.13.5
@@ -287,9 +297,19 @@ test_valid_stix (test_release.NewControls.test_valid_stix) ... ok
 test_distribution_metadata (test_release.ReleaseIdentity.test_distribution_metadata) ... ok
 test_inventory_consistency (test_release.ReleaseIdentity.test_inventory_consistency) ... ok
 test_product_version (test_release.ReleaseIdentity.test_product_version) ... ok
+test_apply_scope_and_reconciliation (test_retention.ServiceRetention.test_apply_scope_and_reconciliation) ... ok
+test_guard_cannot_apply (test_retention.ServiceRetention.test_guard_cannot_apply) ... ok
+test_instance_matches_report (test_retention.ServiceRetention.test_instance_matches_report) ... ok
+test_owner_and_private_outbox (test_retention.ServiceRetention.test_owner_and_private_outbox) ... ok
+test_preview_reconciles_names (test_retention.ServiceRetention.test_preview_reconciles_names) ... ok
+test_retention_bounds (test_retention.ServiceRetention.test_retention_bounds) ... ok
+test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... ok
+test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
+test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
+test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 127 tests in 68.692s
+Ran 137 tests in 65.982s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -317,6 +337,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.642s
+Ran 23 tests in 7.499s
 
 OK

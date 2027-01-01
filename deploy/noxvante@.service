@@ -8,6 +8,7 @@ User=noxvante
 Group=noxvante
 UMask=0077
 WorkingDirectory=/opt/noxvante/current
+ExecStartPre=/usr/bin/python3 -I -S /opt/noxvante/current/deploy/retention.py --check-instance=%i
 ExecStart=/usr/bin/python3 -I -S /opt/noxvante/current/dist/noxvante.pyz detect /var/lib/noxvante/inbox/%i.jsonl --config /etc/noxvante/policy.toml --output /var/lib/noxvante/outbox/%i.jsonl
 TimeoutStartSec=30min
 TimeoutStopSec=30s
