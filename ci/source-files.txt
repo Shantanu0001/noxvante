@@ -20,6 +20,7 @@ ci/preflight.py
 ci/repeat_batches.py
 ci/requirements.txt
 ci/scan.py
+ci/sensor_replay.py
 ci/source-files.txt
 ci/suricata_check.py
 ci/suricata_replay.py
@@ -48,6 +49,7 @@ evidence/load.json
 evidence/psl.json
 evidence/repeat.json
 evidence/research.json
+evidence/sensors.md
 evidence/suricata.md
 evidence/tests.txt
 evidence/windows.jsonl
@@ -93,4 +95,5 @@ test_operations.py
 test_partition.py
 test_release.py
 test_retention.py
+test_sensor_replay.py
 test_suricata.py

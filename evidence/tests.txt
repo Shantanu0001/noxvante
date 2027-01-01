@@ -159,6 +159,19 @@ test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... 
 test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
 test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
+test_sensor_direction_and_question (test_sensor_replay.SensorReplayTests.test_sensor_direction_and_question) ... ok
+test_sensor_duplicate_or_missing_transaction (test_sensor_replay.SensorReplayTests.test_sensor_duplicate_or_missing_transaction) ... ok
+test_sensor_eve_mapping (test_sensor_replay.SensorReplayTests.test_sensor_eve_mapping) ... ok
+test_sensor_image_identity (test_sensor_replay.SensorReplayTests.test_sensor_image_identity) ... ok
+test_sensor_isolation (test_sensor_replay.SensorReplayTests.test_sensor_isolation) ... ok
+test_sensor_managed_paired (test_sensor_replay.SensorReplayTests.test_sensor_managed_paired) ... ok
+test_sensor_refusal_without_publication (test_sensor_replay.SensorReplayTests.test_sensor_refusal_without_publication) ... ok
+test_sensor_response_metadata (test_sensor_replay.SensorReplayTests.test_sensor_response_metadata) ... ok
+test_sensor_same_redacted_window (test_sensor_replay.SensorReplayTests.test_sensor_same_redacted_window) ... ok
+test_sensor_tshark_mapping (test_sensor_replay.SensorReplayTests.test_sensor_tshark_mapping) ... ok
+test_sensor_unanswered (test_sensor_replay.SensorReplayTests.test_sensor_unanswered) ... ok
+test_sensor_version_banner (test_sensor_replay.SensorReplayTests.test_sensor_version_banner) ... ok
+test_sensor_wrong_capture (test_sensor_replay.SensorReplayTests.test_sensor_wrong_capture) ... ok
 test_replay_duplicate_reply (test_suricata.ReplayTests.test_replay_duplicate_reply) ... ok
 test_replay_engine_failure (test_suricata.ReplayTests.test_replay_engine_failure) ... ok
 test_replay_fixture_identity (test_suricata.ReplayTests.test_replay_fixture_identity) ... ok
@@ -169,7 +182,7 @@ test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_me
 test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 168 tests in 65.384s
+Ran 181 tests in 90.692s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -203,7 +216,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 8.023s
+Ran 29 tests in 11.875s
 
 OK
 Python 3.13.5
@@ -367,6 +380,19 @@ test_sensor_canaries (test_retention.ServiceRetention.test_sensor_canaries) ... 
 test_service_guard (test_retention.ServiceRetention.test_service_guard) ... ok
 test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_instances) ... ok
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
+test_sensor_direction_and_question (test_sensor_replay.SensorReplayTests.test_sensor_direction_and_question) ... ok
+test_sensor_duplicate_or_missing_transaction (test_sensor_replay.SensorReplayTests.test_sensor_duplicate_or_missing_transaction) ... ok
+test_sensor_eve_mapping (test_sensor_replay.SensorReplayTests.test_sensor_eve_mapping) ... ok
+test_sensor_image_identity (test_sensor_replay.SensorReplayTests.test_sensor_image_identity) ... ok
+test_sensor_isolation (test_sensor_replay.SensorReplayTests.test_sensor_isolation) ... ok
+test_sensor_managed_paired (test_sensor_replay.SensorReplayTests.test_sensor_managed_paired) ... ok
+test_sensor_refusal_without_publication (test_sensor_replay.SensorReplayTests.test_sensor_refusal_without_publication) ... ok
+test_sensor_response_metadata (test_sensor_replay.SensorReplayTests.test_sensor_response_metadata) ... ok
+test_sensor_same_redacted_window (test_sensor_replay.SensorReplayTests.test_sensor_same_redacted_window) ... ok
+test_sensor_tshark_mapping (test_sensor_replay.SensorReplayTests.test_sensor_tshark_mapping) ... ok
+test_sensor_unanswered (test_sensor_replay.SensorReplayTests.test_sensor_unanswered) ... ok
+test_sensor_version_banner (test_sensor_replay.SensorReplayTests.test_sensor_version_banner) ... ok
+test_sensor_wrong_capture (test_sensor_replay.SensorReplayTests.test_sensor_wrong_capture) ... ok
 test_replay_duplicate_reply (test_suricata.ReplayTests.test_replay_duplicate_reply) ... ok
 test_replay_engine_failure (test_suricata.ReplayTests.test_replay_engine_failure) ... ok
 test_replay_fixture_identity (test_suricata.ReplayTests.test_replay_fixture_identity) ... ok
@@ -377,7 +403,7 @@ test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_me
 test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 168 tests in 62.011s
+Ran 181 tests in 87.391s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -411,6 +437,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 8.295s
+Ran 29 tests in 9.026s
 
 OK

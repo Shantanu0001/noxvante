@@ -54,6 +54,23 @@ The packaged examples let you check the format, policy and output before handlin
 
 Expect 26 accepted transactions, one missing response, eight windows, zero reviews and exit 0. The example uses JSON lines. The usual tab-separated Zeek log needs a reviewed conversion or a JSON export. Check `ts`, `id.orig_h`, `query` and the response fields against the [input contract](METHODS.md).
 
+### Offline sensor comparison
+
+The optional [sensor replay](../ci/sensor_replay.py) targets the [reviewed Kali amd64 lab](../evidence/sensors.md). Use a verified source tree and rebuild the executable first. Run as an ordinary user who already has authorized access to the local Docker daemon. Access to that daemon carries host administration privileges. Keep the Suricata service masked and inactive.
+
+The runner expects the reviewed Docker CLI and the local Zeek 9.0.2 image identified in the evidence. It never pulls an image. The container uses a non-root UID, a read-only root filesystem, private temporary storage, no host mounts, no capabilities and loopback only. It receives only the fixed capture on standard input. No external capture path is accepted.
+
+Run the Zeek checks alone or use the second command to include the same checks plus local Suricata and TShark.
+
+```sh
+python3 -I -S ci/sensor_replay.py offline
+python3 -I -S ci/sensor_replay.py compare
+```
+
+For the paired input, expect four matched replies and one matching review window in comparison mode. The query-only test expects four missing responses and a managed quality refusal without a report. Both outcomes are required for success. Temporary data is removed on normal exit.
+
+If an executable or image digest changes, review the replacement before updating the lab pins. The generated Suricata rule must still be within its validity period. Keep the test out of routine hosted CI. Standard regression tests use synthetic rows without Docker or installed sensors.
+
 ### Offline Suricata replay
 
 From a verified source tree with a freshly built executable, run the optional [replay](../ci/suricata_replay.py) as an ordinary user. Use an approved Linux lab with Suricata 8 at `/usr/bin/suricata`, `getcap`, `prlimit` and private temporary storage. Set `SURICATA_SHA256` to the independently reviewed digest of the installed binary. The [recorded run](../evidence/suricata.md) identifies one tested package.
