@@ -21,7 +21,7 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
-from ops import scratch
+from ops import bounded_read, scratch
 
 import idna
 from domains import DEFAULT_LIST, Suffixes, Statistics, Invalid, canonical
@@ -348,6 +348,41 @@ def terminate(signum, _frame):
     raise StopBatch("interrupted", 128+signum)
 
 
+def build_identity():
+    """Identify installed bytes for audit grouping, independent of the version label."""
+    archive = getattr(__loader__, "archive", None)
+    if archive:
+        return "zipapp", sha256(bounded_read(archive, 4 * 1024 * 1024)).hexdigest()
+    # Direct source runs have no archive. Fingerprint the application modules
+    # and bundled IDNA sources without reading arbitrary files in the checkout.
+    root = Path(__file__).resolve().parent
+    vendor = Path(idna.__file__).resolve().parent
+    modules = ("dga", "domains", "ops", "telemetry", "research", "learning", "privacy", "intel")
+    files = [root / (name + ".py") for name in modules]
+    files.extend(sorted(vendor.glob("*.py")))
+    digest = sha256(b"noxvante-source-v1\0")
+    for path in files:
+        digest.update(path.name.encode("utf8") + b"\0")
+        digest.update(sha256(bounded_read(path, 4 * 1024 * 1024)).digest())
+    return "source", digest.hexdigest()
+
+
+def detection_metrics(args, report):
+    """Bind actual defaults and data dependencies, excluding paths and secret keys."""
+    data = report["input"]
+    policy = dict(schema=1, sensor=report["sensor"], window=report["policy"],
+                  config=report.get("config"), psl=report["psl_sha256"], idna=report["idna"],
+                  watch=report.get("watch", {}).get("sha256"), model=report.get("shadow_model_sha256"),
+                  disclosure=args.privacy, layout=args.layout, recipient=args.recipient_pin,
+                  strict=bool(args.strict or args.truth), labeled=bool(args.truth),
+                  fit_until=args.fit_until, bootstrap=args.bootstrap,
+                  all_windows=args.all, summary_only=args.summary_only)
+    encoded = json.dumps(policy, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return dict(policy_sha256=sha256(encoded.encode("ascii")).hexdigest(),
+                lines=data["lines"], ignored=data["ignored"], excluded=data["excluded"],
+                rcode_conflicts=data["rejection_reasons"].get("conflicting_rcode", 0))
+
+
 def main():
     os.umask(0o077)
     signal.signal(signal.SIGTERM, terminate)
@@ -360,20 +395,24 @@ def main():
     job = uuid.uuid4().hex
     start = time.monotonic()
 
+    context = {"audit_schema": 2} if args.func == detect else {}
+
     def log(event_name, **values):
         if logged:
             audit(event_name, run=job, version=VERSION, command=args.func.__name__,
-                  elapsed_ms=round((time.monotonic()-start)*1000), **values)
+                  elapsed_ms=round((time.monotonic()-start)*1000), **context, **values)
 
     log("started")
     details = {}
     try:
+        if logged and args.func == detect:
+            context["build_kind"], context["build_sha256"] = build_identity()
         result = process(args)
         status = 0 if result.get("qualification", {}).get("passed", True) else 7
         metrics = {k: result[k] for k in ("config_sha256", "windows", "reviews", "quality",
                                          "missing_responses", "sensor") if k in result}
-        if args.func == detect:
-            metrics["rcode_conflicts"] = result["input"]["rejection_reasons"].get("conflicting_rcode", 0)
+        if logged and args.func == detect:
+            metrics.update(detection_metrics(args, result))
         log("completed", status=status, accepted=result["input"]["accepted"],
             rejected=result["input"]["rejected"], input_sha256=result["input"]["sha256"], **metrics)
         return status
