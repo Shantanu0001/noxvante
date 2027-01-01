@@ -12,6 +12,7 @@ import hashlib
 import ipaddress
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import struct
@@ -26,20 +27,33 @@ TSHARK = "/usr/bin/tshark"
 FILTER = ("(udp.srcport == 53 || tcp.srcport == 53) && dns.flags.response == 1 "
           "&& dns.flags.opcode == 0 && dns.flags.truncated == 0 "
           "&& dns.count.queries == 1 && dns.qry.name")
-FIELDS = ("frame.time_epoch", "ip.dst", "ipv6.dst", "dns.qry.name", "dns.flags.rcode")
+FIELDS = ("frame.time_epoch", "ip.dst", "ipv6.dst", "dns.qry.name",
+          "dns.resp.ext_rcode", "dns.flags.rcode")
+
+
+def response_code(extension, header):
+    # Keep both adapters standalone under python -I -S. RFC 6891 section 6.1.3.
+    def field(text, maximum):
+        if not re.fullmatch(r"(?:[0-9]{1,3}|0[xX][0-9a-fA-F]{1,4})", text):
+            raise ValueError
+        value = int(text, 16 if text.lower().startswith("0x") else 10)
+        if value > maximum:
+            raise ValueError
+        return value
+
+    high = 0 if extension == "" else field(extension, 255)
+    return (high << 4) | field(header, 15)
 
 
 def convert(line):
-    epoch, v4, v6, name, raw_code = line.rstrip("\r\n").split("\t")
+    epoch, v4, v6, name, extension, raw_code = line.rstrip("\r\n").split("\t")
     if bool(v4) == bool(v6) or "," in name or not name:
         raise ValueError
     ip = str(ipaddress.ip_address(v4 or v6))
     # Never round an event across a second or window boundary.
     seconds = int(epoch.split(".", 1)[0])
     stamp = datetime.fromtimestamp(seconds, timezone.utc).isoformat()
-    code = int(raw_code, 16 if raw_code.lower().startswith("0x") else 10)
-    if not 0 <= code <= 15:
-        raise ValueError
+    code = response_code(extension, raw_code)
     rcode = {0:"NOERROR", 3:"NXDOMAIN"}.get(code, f"RCODE{code}")
     return dict(timestamp=stamp, event_type="dns", dest_ip=ip, dns={
         "type":"response","version":3,"rcode":rcode,"queries":[{"rrname":name}]})

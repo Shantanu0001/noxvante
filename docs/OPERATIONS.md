@@ -244,6 +244,8 @@ Read [SECURITY.md](../SECURITY.md) and verify the installed Wireshark packages a
 
 ### Check the adapters offline
 
+Update both adapters together. Verify that TShark exposes `dns.resp.ext_rcode` and `dns.flags.rcode`. Earlier adapters could count extended errors as NOERROR or NXDOMAIN. Recheck affected windows from approved, retained inputs where available. Aggregate counts alone cannot reconstruct omitted extension bits. Inspect skipped rows and incomplete intervals before comparing totals.
+
 ```sh
 python3 -I -S noxvante_pcap.py --self-test
 python3 -I -S noxvante_live.py --self-test

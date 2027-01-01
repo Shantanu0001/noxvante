@@ -60,7 +60,8 @@ LAB = "udp src port 53 and dst port 53053"
 GUEST = "udp src port 53"
 DISPLAY = ("udp.srcport == 53 && dns.flags.response == 1 && dns.flags.opcode == 0 "
            "&& dns.flags.truncated == 0 && dns.count.queries == 1 && dns.qry.name")
-FIELDS = ("frame.time_epoch", "ip.dst", "ipv6.dst", "dns.qry.name", "dns.flags.rcode")
+FIELDS = ("frame.time_epoch", "ip.dst", "ipv6.dst", "dns.qry.name",
+          "dns.resp.ext_rcode", "dns.flags.rcode")
 POLICY = dict(seconds=300, offset=0, min_sites=10, min_ratio=0.5)
 GRACE = 5
 LIMIT = 25000
@@ -99,8 +100,22 @@ def decoder():
     return cmd
 
 
+def response_code(extension, header):
+    # Keep both adapters standalone under python -I -S. RFC 6891 section 6.1.3.
+    def field(text, maximum):
+        if not re.fullmatch(r"(?:[0-9]{1,3}|0[xX][0-9a-fA-F]{1,4})", text):
+            raise ValueError
+        value = int(text, 16 if text.lower().startswith("0x") else 10)
+        if value > maximum:
+            raise ValueError
+        return value
+
+    high = 0 if extension == "" else field(extension, 255)
+    return (high << 4) | field(header, 15)
+
+
 def convert(line):
-    stamp, v4, v6, host, code = line.decode("ascii").split("\t")
+    stamp, v4, v6, host, extension, code = line.decode("ascii").split("\t")
     if (not re.fullmatch(r"[0-9]{1,11}(?:\.[0-9]{1,12})?", stamp)
             or bool(v4) == bool(v6) or not re.fullmatch(r"[A-Za-z0-9.-]{1,254}", host)):
         raise ValueError
@@ -108,9 +123,7 @@ def convert(line):
     if ip.version != (4 if v4 else 6) or "%" in str(ip):
         raise ValueError
     sec = int(stamp.partition(".")[0])
-    rc = int(code, 16 if code.lower().startswith("0x") else 10)
-    if not 0 <= rc <= 15:
-        raise ValueError
+    rc = response_code(extension, code)
     dns = dict(type="response", version=3, rcode={0:"NOERROR", 3:"NXDOMAIN"}.get(rc, f"RCODE{rc}"),
                queries=[dict(rrname=host)])
     row = dict(timestamp=datetime.fromtimestamp(sec, timezone.utc).isoformat(),

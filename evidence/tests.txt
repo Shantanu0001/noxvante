@@ -161,7 +161,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 160 tests in 64.782s
+Ran 160 tests in 70.830s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -169,6 +169,12 @@ test_both_adapter_pins (__main__.Test.test_both_adapter_pins) ... ok
 test_boundary (__main__.Test.test_boundary) ... ok
 test_broken_capture (__main__.Test.test_broken_capture) ... ok
 test_broken_reader (__main__.Test.test_broken_reader) ... ok
+test_edns_all_codes (__main__.Test.test_edns_all_codes) ... ok
+test_edns_empty_zero_and_hex (__main__.Test.test_edns_empty_zero_and_hex) ... ok
+test_edns_fields (__main__.Test.test_edns_fields) ... ok
+test_edns_invalid_fields (__main__.Test.test_edns_invalid_fields) ... ok
+test_edns_skip_accounting (__main__.Test.test_edns_skip_accounting) ... ok
+test_edns_threshold (__main__.Test.test_edns_threshold) ... ok
 test_history (__main__.Test.test_history) ... ok
 test_history_custom_field (__main__.Test.test_history_custom_field) ... ok
 test_history_link (__main__.Test.test_history_link) ... ok
@@ -189,7 +195,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 6.992s
+Ran 29 tests in 7.784s
 
 OK
 Python 3.13.5
@@ -355,7 +361,7 @@ test_unsupported_instances (test_retention.ServiceRetention.test_unsupported_ins
 test_wrong_sensor_no_publication (test_retention.ServiceRetention.test_wrong_sensor_no_publication) ... ok
 
 ----------------------------------------------------------------------
-Ran 160 tests in 60.592s
+Ran 160 tests in 67.197s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -363,6 +369,12 @@ test_both_adapter_pins (__main__.Test.test_both_adapter_pins) ... ok
 test_boundary (__main__.Test.test_boundary) ... ok
 test_broken_capture (__main__.Test.test_broken_capture) ... ok
 test_broken_reader (__main__.Test.test_broken_reader) ... ok
+test_edns_all_codes (__main__.Test.test_edns_all_codes) ... ok
+test_edns_empty_zero_and_hex (__main__.Test.test_edns_empty_zero_and_hex) ... ok
+test_edns_fields (__main__.Test.test_edns_fields) ... ok
+test_edns_invalid_fields (__main__.Test.test_edns_invalid_fields) ... ok
+test_edns_skip_accounting (__main__.Test.test_edns_skip_accounting) ... ok
+test_edns_threshold (__main__.Test.test_edns_threshold) ... ok
 test_history (__main__.Test.test_history) ... ok
 test_history_custom_field (__main__.Test.test_history_custom_field) ... ok
 test_history_link (__main__.Test.test_history_link) ... ok
@@ -383,6 +395,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 7.197s
+Ran 29 tests in 8.408s
 
 OK
