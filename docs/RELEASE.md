@@ -2,7 +2,7 @@
 
 ## Scope
 
-The development build restricts MISP conversion to approved internal detection and blocks rule export from MISP rows. The [published 1.0.1 record](https://github.com/Shantanu0001/noxvante/blob/v1.0.1/docs/RELEASE.md) describes a different build. The default detection thresholds and runtime dependencies are unchanged. Results below cover synthetic examples and regression checks. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
+The development build restricts MISP conversion to approved internal detection and blocks rule export from MISP rows. The [published 1.0.1 record](https://github.com/Shantanu0001/noxvante/blob/v1.0.1/docs/RELEASE.md) describes a different build. The default detection thresholds and runtime dependencies are unchanged. Results below cover synthetic examples, regression checks and three historical DNS traces. No independently labeled traffic corpus was available to establish field accuracy. Keep a human reviewer between any alert and operational action.
 
 ## Reproduce
 
@@ -19,7 +19,7 @@ The last command deliberately returns **7** with a completed below-criteria asse
 
 | Check | Observed on this build | Scope |
 | --- | --- | --- |
-| Unit and integration suite | 181 core and integration tests plus 29 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
+| Unit and integration suite | 190 core and integration tests plus 29 adapter tests on each of Python 3.12.16 and 3.13.5 | Includes simulated capture and decoder executables, real zipapp and synthetic records. See [test names and results](../evidence/tests.txt) |
 | Suffix boundaries | 30,473 test inputs and no disagreements with libpsl | Both use the same 10,637-rule snapshot. See [PSL results](../evidence/psl.json). Freshness is a different question |
 | Frozen examples | Host details, labeled windows and exact rule text agree with source and executable | Regression checks, independent of actual incident validity |
 | Load | Three identical output digests for 1,048,576 synthetic records per run. Median of 34,131 events per second | One shared Linux environment. See [load results](../evidence/load.json). No live decode, transport or analyst workload included |
@@ -39,6 +39,8 @@ The service tests check template arguments and run the helper and detector direc
 A separate [Suricata 8.0.9 replay](../evidence/suricata.md) checked two exact matches, two negative controls, EVE v3 reply ingestion and audit reconciliation on synthetic inputs. The hosted checks exercise the replay assertions without starting Suricata.
 
 The [offline comparison](../evidence/sensors.md) matched four replies and one redacted watchlist window across Zeek 9.0.2, Suricata 8.0.9 and TShark 4.6.10. A separate query-only Zeek replay verified missing-response accounting and refusal to publish under the managed policy.
+
+The optional [historical pilot](../evidence/historical.md) reproduced 0 reviews in 24 observed windows on CTU Normal 4 and 17 in 17 on CTU Botnet 25-3. The managed policy withheld the 83-1 report because 170 of 3,251 responses were missing. The source descriptions cannot establish individual window labels.
 
 The automated tests use simulated capture programs and synthetic data. A live TShark and Dumpcap trial remains a separate deployment check on a patched host. See [SECURITY.md](../SECURITY.md) for the Wireshark advisory. No live decoder benchmark or production deployment is claimed.
 

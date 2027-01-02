@@ -42,6 +42,15 @@ test_query_opcode_types (test_dns_validation.DNSValidation.test_query_opcode_typ
 test_response_matrix (test_dns_validation.DNSValidation.test_response_matrix) ... ok
 test_strict_no_report (test_dns_validation.DNSValidation.test_strict_no_report) ... ok
 test_zeek_aliases (test_dns_validation.DNSValidation.test_zeek_aliases) ... ok
+test_history_changed_source (test_historical_replay.HistoricalReplayTests.test_history_changed_source) ... ok
+test_history_file_limits (test_historical_replay.HistoricalReplayTests.test_history_file_limits) ... ok
+test_history_inconsistent_fields (test_historical_replay.HistoricalReplayTests.test_history_inconsistent_fields) ... ok
+test_history_mixed_clients (test_historical_replay.HistoricalReplayTests.test_history_mixed_clients) ... ok
+test_history_population (test_historical_replay.HistoricalReplayTests.test_history_population) ... ok
+test_history_refusal (test_historical_replay.HistoricalReplayTests.test_history_refusal) ... ok
+test_history_schema (test_historical_replay.HistoricalReplayTests.test_history_schema) ... ok
+test_history_unanswered (test_historical_replay.HistoricalReplayTests.test_history_unanswered) ... ok
+test_history_window_boundary (test_historical_replay.HistoricalReplayTests.test_history_window_boundary) ... ok
 test_altered_dependency (test_inputs.BuildChecks.test_altered_dependency) ... ok
 test_altered_lock (test_inputs.BuildChecks.test_altered_lock) ... ok
 test_altered_suffixes (test_inputs.BuildChecks.test_altered_suffixes) ... ok
@@ -182,7 +191,7 @@ test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_me
 test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 181 tests in 90.692s
+Ran 190 tests in 80.811s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -216,7 +225,7 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 11.875s
+Ran 29 tests in 10.291s
 
 OK
 Python 3.13.5
@@ -263,6 +272,15 @@ test_query_opcode_types (test_dns_validation.DNSValidation.test_query_opcode_typ
 test_response_matrix (test_dns_validation.DNSValidation.test_response_matrix) ... ok
 test_strict_no_report (test_dns_validation.DNSValidation.test_strict_no_report) ... ok
 test_zeek_aliases (test_dns_validation.DNSValidation.test_zeek_aliases) ... ok
+test_history_changed_source (test_historical_replay.HistoricalReplayTests.test_history_changed_source) ... ok
+test_history_file_limits (test_historical_replay.HistoricalReplayTests.test_history_file_limits) ... ok
+test_history_inconsistent_fields (test_historical_replay.HistoricalReplayTests.test_history_inconsistent_fields) ... ok
+test_history_mixed_clients (test_historical_replay.HistoricalReplayTests.test_history_mixed_clients) ... ok
+test_history_population (test_historical_replay.HistoricalReplayTests.test_history_population) ... ok
+test_history_refusal (test_historical_replay.HistoricalReplayTests.test_history_refusal) ... ok
+test_history_schema (test_historical_replay.HistoricalReplayTests.test_history_schema) ... ok
+test_history_unanswered (test_historical_replay.HistoricalReplayTests.test_history_unanswered) ... ok
+test_history_window_boundary (test_historical_replay.HistoricalReplayTests.test_history_window_boundary) ... ok
 test_altered_dependency (test_inputs.BuildChecks.test_altered_dependency) ... ok
 test_altered_lock (test_inputs.BuildChecks.test_altered_lock) ... ok
 test_altered_suffixes (test_inputs.BuildChecks.test_altered_suffixes) ... ok
@@ -403,7 +421,7 @@ test_replay_response_metadata (test_suricata.ReplayTests.test_replay_response_me
 test_replay_wrong_sid (test_suricata.ReplayTests.test_replay_wrong_sid) ... ok
 
 ----------------------------------------------------------------------
-Ran 181 tests in 87.391s
+Ran 190 tests in 73.943s
 
 OK
 test_bad_pin (__main__.Test.test_bad_pin) ... ok
@@ -437,6 +455,6 @@ test_self (__main__.Test.test_self) ... ok
 test_stop (__main__.Test.test_stop) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 9.026s
+Ran 29 tests in 10.624s
 
 OK

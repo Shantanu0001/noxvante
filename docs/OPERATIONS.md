@@ -54,6 +54,20 @@ The packaged examples let you check the format, policy and output before handlin
 
 Expect 26 accepted transactions, one missing response, eight windows, zero reviews and exit 0. The example uses JSON lines. The usual tab-separated Zeek log needs a reviewed conversion or a JSON export. Check `ts`, `id.orig_h`, `query` and the response fields against the [input contract](METHODS.md).
 
+### Historical DNS replay
+
+After a local build, save the three [pinned CTU DNS text logs](../evidence/historical.md) as `N4.log`, `25-3.log` and `83-1.log` in a private directory outside the checkout. Use the original bytes. Keep raw names and addresses out of Git and shared logs. Obtain and retain data only under applicable access and usage terms.
+
+From the project root, set `CTU_LOGS` to that directory and run the following as an ordinary user.
+
+```sh
+python3 -I -S ci/historical_replay.py "${CTU_LOGS:?Set CTU_LOGS to the private directory}"
+```
+
+The runner reads local files only. It checks the pilot configuration, rebuilt executable, SBOM, raw logs and converted inputs against fixed hashes. It deletes its temporary inputs and reports on normal exit. Remove the original downloads according to your retention policy. The ordinary test suite needs no external logs.
+
+Expect two RESULT records and one WITHHELD record. The runner succeeds only when the third batch fails on missing replies without publishing a report. On a mismatch, stop and review the source, build and policy. Keep this pilot separate from the independently labeled evaluation described in [Methods](METHODS.md).
+
 ### Offline sensor comparison
 
 The optional [sensor replay](../ci/sensor_replay.py) targets the [reviewed Kali amd64 lab](../evidence/sensors.md). Use a verified source tree and rebuild the executable first. Run as an ordinary user who already has authorized access to the local Docker daemon. Access to that daemon carries host administration privileges. Keep the Suricata service masked and inactive.
