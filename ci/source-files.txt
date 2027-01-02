@@ -13,6 +13,7 @@ build.py
 check_live.py
 ci/check_inputs.py
 ci/check_release.py
+ci/historical_replay.py
 ci/inputs.lock.json
 ci/inventory.py
 ci/inventory.txt
@@ -44,6 +45,7 @@ docs/SUPPLY_CHAIN.md
 domains.py
 evidence/ecs-audit.jsonl
 evidence/example.rules
+evidence/historical.md
 evidence/hosts.jsonl
 evidence/load.json
 evidence/psl.json
@@ -88,6 +90,7 @@ research.py
 telemetry.py
 test_dga.py
 test_dns_validation.py
+test_historical_replay.py
 test_inputs.py
 test_misp.py
 test_monitor.py

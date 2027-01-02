@@ -2,6 +2,8 @@
 
 ## 1.0.2-dev · Unreleased
 
+- Add an optional offline [historical DNS replay](evidence/historical.md) for three CTU logs. Check window counts, rejected names and refusal to publish when too many replies are missing.
+
 - Compare Zeek transactions, Suricata EVE replies and TShark packet fields on the same synthetic DNS capture. Check that the managed Zeek profile withholds output for a query-only capture.
 
 - Add an optional offline Suricata replay and record synthetic DNS rule matches, EVE v3 reply counts and audit results. The standard tests run without Suricata.
